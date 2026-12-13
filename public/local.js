@@ -30,7 +30,7 @@ const localChat = (() => {
   }
   async function save(form){
     const file=form.get('file')
-    const row={sender:1,dest:Number(form.get('dest')),created:Date.now(),body:form.get('body')||'',gift:form.get('gift')||'',file,filename:file?.name||'',mime:file?.type||''}
+    const row={quote:form.get('quote')||'',sender:1,dest:Number(form.get('dest')),created:Date.now(),body:form.get('body')||'',gift:form.get('gift')||'',file,filename:file?.name||'',mime:file?.type||''}
     const storage=await db
     if(!storage){row.id=memory.length+1;memory.push(row);return row}
     return new Promise((resolve,reject)=>{
