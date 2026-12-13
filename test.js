@@ -13,8 +13,8 @@ import {setTimeout as wait} from 'node:timers/promises'
 
 test('gift assets',()=>{
  const list=JSON.parse(readFileSync('public/catalog.json'))
- assert.equal(new Set(list.map(x=>x.id)).size,152)
- assert.equal(list.filter(g=>g.regular).length,12)
+ assert.equal(new Set(list.map(x=>x.id)).size,163)
+ assert.equal(list.filter(g=>g.regular).length,23)
  assert.equal(list.filter(g=>g.unupgraded).length,16)
  for(const g of list){
   assert.ok(Number.isSafeInteger(g.stars) && g.stars>0 && (!g.regular || g.stars<=100))

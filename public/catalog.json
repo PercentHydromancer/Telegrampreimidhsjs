@@ -587,7 +587,8 @@
   {
     "id": "5882129648002794519",
     "name": "Triple Meow",
-    "stars": 340
+    "stars": 340,
+    "alias": "Fine Pen"
   },
   {
     "id": "6050827940390765935",
@@ -602,28 +603,33 @@
   {
     "id": "5913351908466098791",
     "name": "White Gilded",
-    "stars": 260
+    "stars": 260,
+    "alias": "Mirage Lamp"
   },
   {
     "id": "5872744075014177223",
     "name": "The Creation",
-    "stars": 180
+    "stars": 180,
+    "alias": "Lucky Locket"
   },
   {
     "id": "5832279504491381684",
     "name": "Digital Rain",
-    "stars": 240
+    "stars": 240,
+    "alias": "Resistance Dog"
   },
   {
     "id": "5775966332847654507",
     "name": "Ghostface",
-    "stars": 220
+    "stars": 220,
+    "alias": "Myth Mask"
   },
   {
     "id": "5956308547863052791",
     "name": "Trojan Horse",
     "stars": 500,
-    "unupgraded": true
+    "unupgraded": true,
+    "alias": "Hoarse Horse"
   },
   {
     "id": "5818708013426410448",
@@ -784,6 +790,72 @@
   {
     "name": "Мишка с мячом",
     "id": "5974210632977745012",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5800655655995968830",
+    "name": "Белый мишка",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5801108895304779062",
+    "name": "Влюблённое сердце",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5866352046986232958",
+    "name": "Мишка с букетом",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5893356958802511476",
+    "name": "Мишка с клевером",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5922558454332916696",
+    "name": "Ёлочка",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5935895822435615975",
+    "name": "Мишка с шариком",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5956217000635139069",
+    "name": "Новогодний мишка",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5969796561943660080",
+    "name": "Пасхальный мишка",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "5992502615223568003",
+    "name": "Мишка с тыквой",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "6026193266406327981",
+    "name": "Мишка-строитель",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "id": "6046178578163303744",
+    "name": "Мишка с повязкой",
     "stars": 50,
     "regular": true
   }
