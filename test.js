@@ -19,7 +19,7 @@ test('gift assets',()=>{
   assert.equal(readFileSync('public/webp/'+g.id+'.webp').toString('ascii',8,12),'WEBP')
  }
 })
-test('accounts, history and attachments',async t=>{
+test('profiles, files, rooms, reactions, wallet, owner transfer and private calls',async t=>{
  const dir=await mkdtemp(join(tmpdir(),'giftgram-'))
  const port=35000+Math.floor(Math.random()*20000)
  const child=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:port,DATA_DIR:dir},stdio:'inherit'})
@@ -102,6 +102,21 @@ test('accounts, history and attachments',async t=>{
  await post(c,'chain',locked)
  await post(c,'transfer',{...(await get(c)).inventory[0],to:1})
  assert.equal((await get(a)).inventory[0].id,item.id)
+ // Moving the owner role does not move balances or collectibles.
+ const replacement=execFileSync(process.execPath,['owner.js','--replace'],{env:{...process.env,DATA_DIR:dir},encoding:'utf8'}).trim().split('\n').at(-1)
+ assert.equal((await post(c,'pair',{code:replacement})).status,200)
+ assert.equal((await post(a,'grant',{amount:300,to:2})).status,403)
+ assert.equal((await get(a)).owner,false)
+ assert.equal((await get(c)).owner,true)
+ assert.equal((await get(c)).stars,10)
+ assert.equal((await get(a)).inventory[0].id,item.id)
+ assert.equal((await post(c,'grant',{amount:300,to:3})).status,200)
+ const buyForFriend=await post(c,'buy',{gift,to:1})
+ assert.equal(buyForFriend.status,200)
+ assert.equal((await get(a)).inventory.length,2)
+ const delivery=await (await api('chat/3',a)).json()
+ assert.equal(delivery.at(-1).gift,gift)
+ assert.equal((await post(a,'buy',{gift,to:1})).status,409)
  const sockets=await Promise.all([a,b,c].map(cookie=>new Promise((resolve,reject)=>{
   const ws=new WebSocket('ws://127.0.0.1:'+port+'/native/call',{headers:{cookie}})
   ws.once('error',reject);ws.once('message',data=>{assert.equal(JSON.parse(data).type,'ready');resolve(ws)})
