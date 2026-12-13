@@ -1,5 +1,22 @@
 # Giftgram
 
+[Открыть сайт](https://percenthydromancer.github.io/Telegrampreimidhsjs/) · [Скачать main со всеми тремя клиентами](https://github.com/PercentHydromancer/Telegrampreimidhsjs/archive/refs/heads/main.zip)
+
+## Снимки исходного кода
+
+В каталоге `vendor` ветки `main` хранятся зафиксированные исходники трёх клиентов. Все вложенные зависимости Git развернуты в обычные файлы. Клонировать с параметром `--recursive` не требуется.
+
+| Клиент | Снимок | Файлов | Исходный коммит |
+|---|---|---:|---|
+| Telegram iOS | [Telegram-iOS](vendor/Telegram-iOS) | 56 301 | [4334a025](https://github.com/TelegramMessenger/Telegram-iOS/tree/4334a025cfdfcbf10ed5d98d5f07914797e7c19f) |
+| Telegram Web A | [telegram-web-a](vendor/telegram-web-a) | 15 336 | [37a8b9bb](https://github.com/Ajaxy/telegram-tt/tree/37a8b9bbb9e62ca712076eb5a40799ebfd5405e9) |
+| Telegram Web K | [telegram-web-k](vendor/telegram-web-k) | 12 520 | [9d427e76](https://github.com/TelegramOrg/Telegram-web-k/tree/9d427e76a688569596e495ab43873bf05513c45e) |
+
+Идентификаторы исходных деревьев и развернутых копий перечислены в [sources/clients.json](sources/clients.json). В клоне Git команда `python3 sources/verify.py` проверяет идентичность сохранённых деревьев, включая режимы файлов и символьные ссылки. Для проверки локальных ресурсов запустите `python3 sources/verify-assets.py`. Условия лицензий находятся в папках соответствующих проектов.
+
+GitHub Pages запускает собственный локальный интерфейс Giftgram из `index.html`. Каталог `vendor` исключён из сборки сайта. Снимки официальных клиентов предназначены для отдельной сборки и сверки. Они не содержат серверную инфраструктуру, пользовательские данные, параметры подписи или доступ к Telegram.
+
+
 **[Telegram для iPhone — все исходники с зависимостями](https://github.com/PercentHydromancer/Telegrampreimidhsjs/tree/telegram-ios-full)** · [Скачать ZIP](https://github.com/PercentHydromancer/Telegrampreimidhsjs/archive/refs/heads/telegram-ios-full.zip)
 
 В ветке `telegram-ios-full` собран снимок [Telegram-iOS 4334a025](https://github.com/TelegramMessenger/Telegram-iOS/tree/4334a025cfdfcbf10ed5d98d5f07914797e7c19f) с файлами всех 14 закреплённых подмодулей и изображениями Git LFS. Всего 56 301 файл. Для сборки официального клиента требуются Xcode, собственные параметры Telegram API и подпись Apple.
@@ -30,7 +47,7 @@ npm start
 
 ## Подарки
 
-Значок подарка у поля ввода отправляет анимацию в чат. Нажмите на неё для повтора. В каталоге 152 подарка. Их TGS, WebP и номера лежат в public/tgs, public/webp и public/catalog.json. Источник — [TelegramGiftsAssests](https://github.com/ssamy2/TelegramGiftsAssests). Мишка с мячом взят из [cdn-telegram-gifts](https://github.com/denzyve/cdn-telegram-gifts), цены для части неулучшенных подарков из [telegram-star-gifts](https://github.com/uax/telegram-star-gifts). Права на изображения принадлежат их владельцам.
+Значок подарка у поля ввода отправляет анимацию в чат. Нажмите на неё для повтора. В каталоге 163 подарка. Их TGS, WebP и номера лежат в public/tgs, public/webp и public/catalog.json. Среди источников [TelegramGiftsAssests](https://github.com/ssamy2/TelegramGiftsAssests). Мишка с мячом взят из [cdn-telegram-gifts](https://github.com/denzyve/cdn-telegram-gifts), цены для части неулучшенных подарков из [telegram-star-gifts](https://github.com/uax/telegram-star-gifts). Права на изображения принадлежат их владельцам.
 
 Значок подарка над списком чатов открывает /gifts.html. Это отдельная локальная демоверсия с ролью администратора, моделью блокчейна, выдачей подарков и историей в localStorage. Её профили и баланс не связаны с серверными аккаунтами. Подарки в чате не передают права на NFT. Для части улучшенных моделей нужен доступ к GitHub. Архив public/Giftgram.zip содержит автономный каталог и исходные анимации.
 
@@ -56,10 +73,14 @@ Giftgram использует из снимка SVG-обои, шрифты, та
 
 В меню над списком чатов можно открыть настройки профиля и переключить тему. Меню открытого чата позволяет сменить фон. В мобильной версии вкладка «Подарки» открывает локальную коллекцию.
 
+### Каталог вариантов
+
+В магазине выберите коллекционный подарок и нажмите «Оформление подарка». Вкладки «Модель», «Фон» и «Символ» позволяют составить собственный вариант. В каталоге 8 059 моделей для 125 коллекций, 80 цветовых схем и 717 символов. Изображения, анимации и индекс находятся в `public/nft`. Источники — [Gift Changes](https://cdn.changes.tg/gifts/) и [TelegramGiftsAssests](https://github.com/ssamy2/TelegramGiftsAssests/tree/1eb0666fff81b63f9002004084ff0ee3a9eed10f). Часть обычных подарков взята из [Originals](https://cdn.changes.tg/gifts/originals/). Это визуальные варианты для локальных сообщений. Сочетания выбираются свободно и не удостоверяют существование конкретного токена.
+
 ### Интерфейс GitHub Pages
 
 В корневом index.html используется локальный клиент public/ios.js. Демо переписки отключаются в настройках. Вложения и сообщения хранятся в IndexedDB. Для связи между устройствами нужен серверный клиент.
-Иконки в public/ios экспортированы из Telegram-iOS (TelegramUI/Images.xcassets, Chat List и Avatar), анимации TGS из TelegramUI/Resources/Animations. Портреты для примеров взяты с randomuser.me, пейзажи с images.unsplash.com (идентификаторы фото в именах файлов).
+В окне стикеров доступны 306 анимаций из iOS, Web A и Web K. В «Настройки → Оформление» можно включить звуки отправки и начала записи из Telegram iOS, а в разделе фонов выбрать обои из Web K. Иконки в public/ios экспортированы из Telegram-iOS (TelegramUI/Images.xcassets, Chat List и Avatar), анимации TGS из TelegramUI/Resources/Animations. Портреты для примеров взяты с randomuser.me, пейзажи с images.unsplash.com (идентификаторы фото в именах файлов).
 
 ### Виртуальные звёзды на GitHub Pages
 

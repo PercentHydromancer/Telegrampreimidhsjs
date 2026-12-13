@@ -1,6 +1,7 @@
 title: Giftgram
 exclude:
   - vendor
+  - sources
   - iOS
   - node_modules
   - store

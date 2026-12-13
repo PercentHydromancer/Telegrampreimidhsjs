@@ -1711,3 +1711,233 @@ dialog:has(.editing) header {
   animation: none !important;
   transition: none !important;
 }
+main.picture:before,
+.paperSample.picture:before,
+.papers .picture:before {
+  display: none;
+}
+.designLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 30px);
+  background: var(--card);
+  margin: 14px auto -7px;
+  text-align: left;
+  border-radius: 18px;
+  padding: 12px 15px;
+}
+.designLine i {
+  color: white;
+  background: var(--blue);
+  border-radius: 8px;
+  padding: 5px;
+}
+.designLine span {
+  flex: 1;
+  min-width: 0;
+}
+.designLine small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.designLine b {
+  font-size: 24px;
+  color: var(--gray);
+}
+dialog:has(.designer),
+dialog:has(.stickerPack) {
+  height: 91dvh;
+  max-height: 91dvh;
+}
+dialog:has(.designer) > header strong {
+  max-width: 53%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.stage {
+  margin: 2px 14px 9px;
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  background: var(--tone);
+  padding: 6px 0 13px;
+  border-radius: 23px;
+  color: white;
+  overflow: hidden;
+}
+.stage .sticker {
+  width: min(155px, 19vh);
+  height: min(155px, 19vh);
+}
+.stage b {
+  display: block;
+  margin-top: 4px;
+}
+.showcase:has(.motif):before,
+.parcel:has(.motif):before {
+  display: none;
+}
+.stage .motif,
+.parcel .motif,
+.showcase .motif {
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  background: var(--ink);
+  mask: var(--motif) 0 0/58px 58px repeat;
+  transform: rotate(-20deg) scale(0.87);
+  opacity: 0.44;
+  pointer-events: none;
+  padding: 0;
+}
+.parcel .motif {
+  mask-size: 44px 44px;
+}
+.variantName {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.designerTools,
+.packTabs {
+  position: sticky;
+  z-index: 2;
+  top: 56px;
+  padding: 8px 14px;
+  background: var(--base);
+}
+#designTabs,
+.packTabs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+}
+#designTabs {
+  border-radius: 12px;
+  padding: 3px;
+  background: #76768024;
+}
+#designTabs button,
+.packTabs button {
+  flex: auto;
+  padding: 7px 3px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 9px;
+}
+#designTabs .chosen,
+.packTabs .chosen {
+  background: white;
+  box-shadow: 0 1px 4px #0002;
+}
+.packTabs .chosen {
+  color: var(--blue);
+  border-radius: 25px;
+}
+.designerTools .search {
+  margin: 10px auto 0;
+  width: 100%;
+  padding: 8px 14px;
+}
+#choiceList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 5px 14px 14px;
+  gap: 8px;
+}
+#choiceList .note {
+  grid-column: 1/-1;
+}
+.choice {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  background: var(--card);
+  padding: 8px 4px 10px;
+  border-radius: 16px;
+  min-width: 0;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+}
+.choice.marked {
+  box-shadow: inset 0 0 0 2.5px var(--blue);
+  color: var(--blue);
+}
+.choice span:last-child {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  font-weight: 500;
+}
+.choice img,
+.choice .swatch,
+.choice i {
+  width: 82%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 14px;
+  max-width: 96px;
+}
+.choice i {
+  display: grid;
+  place-items: center;
+}
+.stickerPack .sticker {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.stickerPack button {
+  padding: 4px;
+  min-width: 0;
+}
+.line i .mask {
+  width: 100%;
+  height: 100%;
+}
+.composer .mask {
+  width: 26px;
+  height: 26px;
+}
+.composer form .mask {
+  color: #84858b;
+  width: 23px;
+  height: 23px;
+}
+.composer [data-act='send'] {
+  background: var(--blue);
+  color: white;
+}
+.composer [data-act='send'] .mask {
+  width: 31px;
+  height: 31px;
+}
+#log .out,
+.paperSample div + div {
+  background: #e1ffc7;
+}
+.stage .motif,
+.parcel .motif,
+.showcase .motif {
+  mask-size: 40px 40px;
+  mask-repeat: space;
+  opacity: 0.21;
+}
+#log .parcel .motif {
+  mask-size: 28px 28px;
+}
+.showcase .sticker,
+.stage .sticker,
+.parcel .sticker {
+  position: relative;
+}
+.variantName {
+  font-weight: 500;
+}

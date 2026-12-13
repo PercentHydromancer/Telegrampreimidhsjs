@@ -92,6 +92,7 @@ const localChat = (() => {
       created: Date.now(),
       body: form.get('body') || '',
       gift: form.get('gift') || '',
+      look: form.get('look') || '',
       file,
       filename: file?.name || '',
       mime: file?.type || '',

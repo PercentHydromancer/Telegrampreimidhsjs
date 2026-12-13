@@ -141,10 +141,11 @@ function row(c, compact = false) {
     muted = [4, 5, 10].includes(c.id),
     count = unread(c)
   const lastGift = giftBy(m?.gift)
+  const look = lastGift && resolveLook(m.gift, m.look)
   const preview = m
     ? m.body ||
       m.filename ||
-      lastGift?.name ||
+      (look ? lastGift.name + ' · ' + look.model.name : lastGift?.name) ||
       (m.gift.startsWith('asset:') ? 'Стикер' : '🎁 Подарок')
     : state.hide
       ? ''
@@ -175,7 +176,11 @@ function row(c, compact = false) {
           ? 'Демоконтакт'
           : c.folder
         : (lastGift
-            ? '<img src="webp/' + lastGift.id + '.webp"> '
+            ? '<img src="' +
+              (look
+                ? modelImage(look.model)
+                : 'webp/' + lastGift.id + '.webp') +
+              '"> '
             : !m && !c.id && !state.hide
               ? '<img src="' + lake + '"> '
               : '') + esc(preview)) +
@@ -201,16 +206,23 @@ function headerBar(title, left = '', right = '') {
     '<header>' + left + '<strong>' + title + '</strong>' + right + '</header>'
   )
 }
+const menuIcons = {
+  profile: 'Profile',
+  'chat:0': 'SavedMessages',
+  market: 'Gift',
+  account: 'Stars',
+  privacy: 'Privacy',
+  appearance: 'Appearance',
+  theme: 'Wallpaper',
+  stickers: 'Sticker',
+  folders: 'Folder',
+}
 function line(action, label, ic, color = '#0088ff', tail = '') {
-  return btn(
-    action,
-    icon(ic).replace('<i ', '<i style="background:' + color + '" ') +
-      '<span>' +
-      label +
-      '</span>' +
-      tail,
-    'line',
-  )
+  const symbol = menuIcons[action]
+  const artwork = symbol
+    ? '<i style="background:' + color + '">' + mask('native/' + symbol) + '</i>'
+    : icon(ic).replace('<i ', '<i style="background:' + color + '" ')
+  return btn(action, artwork + '<span>' + label + '</span>' + tail, 'line')
 }
 const group = (t) => '<div class="group">' + t + '</div>'
 const note = (t) => '<div class="note">' + t + '</div>'
@@ -356,14 +368,24 @@ const observer = new IntersectionObserver((entries) =>
     if (!isIntersecting) {
       players.get(el)?.destroy()
       players.delete(el)
+      if (el.dataset.still) el.style.backgroundImage = el.dataset.still
       return
     }
     try {
-      const r = await fetch(el.dataset.path)
-      const animationData = await new Response(
-        r.body.pipeThrough(new DecompressionStream('gzip')),
-      ).json()
       if (!el.isConnected || players.has(el)) return
+      const r = await fetch(el.dataset.path)
+      if (!r.ok) throw Error(r.status)
+      const bytes = new Uint8Array(await r.arrayBuffer())
+      const animationData =
+        bytes[0] === 31 && bytes[1] === 139
+          ? await new Response(
+              new Blob([bytes])
+                .stream()
+                .pipeThrough(new DecompressionStream('gzip')),
+            ).json()
+          : JSON.parse(new TextDecoder().decode(bytes))
+      if (!el.isConnected || players.has(el)) return
+      el.textContent = ''
       const player = lottie.loadAnimation({
         container: el,
         renderer: 'canvas',
@@ -373,9 +395,14 @@ const observer = new IntersectionObserver((entries) =>
           !matchMedia('(prefers-reduced-motion: reduce)').matches,
         animationData,
       })
-      el.style.backgroundImage = 'none'
+      if (el.style.backgroundImage) {
+        el.dataset.still = el.style.backgroundImage
+        el.style.backgroundImage = 'none'
+      }
       players.set(el, player)
-    } catch {}
+    } catch {
+      if (el.isConnected && !el.style.backgroundImage) el.textContent = '◇'
+    }
   }),
 )
 function animate(root) {
@@ -492,7 +519,7 @@ function gallery() {
   if (filter === 'Без улучшения')
     gifts = gifts.filter((g) => g.unupgraded || g.regular)
   if (filter === 'Коллекционные')
-    gifts = gifts.filter((g) => !g.regular && !g.unupgraded)
+    gifts = gifts.filter((g) => modelsFor(g.id).length)
   if (filter.startsWith('⭐'))
     gifts = gifts.filter((g) => stars(g.stars) === filter)
   if (filter === 'Избранные')
@@ -502,8 +529,12 @@ function gallery() {
     (
       g.name +
       ' ' +
+      (g.alias || '') +
+      ' ' +
       g.stars +
-      (g.name === 'Мишка' ? ' мишки медведь teddy bear' : '') +
+      (g.name.toLowerCase().includes('мишка')
+        ? ' мишки медведь teddy bear'
+        : '') +
       (g.name === 'Роза' ? ' розы rose' : '')
     )
       .toLowerCase()
@@ -549,17 +580,9 @@ function market(restore = false) {
 }
 function picker(isGift) {
   recipient = peer !== null && tab === 2 ? peer : null
+  currentLook = ''
   if (isGift) return market()
-  modal(
-    'Стикеры',
-    '<div class="grid">' +
-      stickers
-        .map((s) =>
-          btn('choose:asset:' + s, motion('telegram/tgs/' + s), '', s),
-        )
-        .join('') +
-      '</div>',
-  )
+  showStickers()
 }
 function favoriteButton(id) {
   const on = state.favorites.includes(id)
@@ -579,11 +602,13 @@ function giftDetail(id) {
   const g = giftBy(id)
   if (!g) return
   if ($('.store')) marketY = sheet.scrollTop
+  const look = resolveLook(id, currentLook)
   modal(
     '',
-    `<div class="showcase ${g.regular || g.unupgraded ? 'standard' : ''}" style="${tone(catalog.indexOf(g))}">
+    `<div class="showcase ${!look && (g.regular || g.unupgraded) ? 'standard' : ''}" style="${lookStyle(look, g)}">
  ${btn('restore', '‹', 'glass circle back', 'К подаркам')}${favoriteButton(id)}
- ${motion('tgs/' + id)}<h2>${esc(g.name)}</h2><p>${g.regular ? 'Обычный' : g.unupgraded ? 'Неулучшенный' : 'Коллекционный'} подарок</p></div>` +
+ ${giftArt(g, look)}<h2>${esc(look ? g.alias || g.name : g.name)}</h2><p>${look ? esc(look.model.name) : (g.regular ? 'Обычный' : g.unupgraded ? 'Неулучшенный' : 'Коллекционный') + ' подарок'}</p></div>` +
+      designLine(g, look) +
       group(
         '<div class="fact"><small>Получатель</small>' +
           btn(
@@ -726,24 +751,32 @@ function bubble(m) {
     if (m.gift.startsWith('asset:'))
       body = motion('telegram/tgs/' + m.gift.slice(6))
     else if (giftBy(m.gift)) {
-      const g = giftBy(m.gift)
+      const g = giftBy(m.gift),
+        look = resolveLook(m.gift, m.look)
       return (
         '<div class="parcel ' +
-        (g.regular || g.unupgraded ? 'standard' : '') +
+        (!look && (g.regular || g.unupgraded) ? 'standard' : '') +
         '" data-gift="' +
         g.id +
         '" style="' +
-        tone(catalog.indexOf(g)) +
+        lookStyle(look, g) +
         '">' +
-        motion('tgs/' + g.id) +
+        giftArt(g, look) +
         '<h3>' +
-        esc(g.name) +
-        '</h3><span>' +
+        esc(look ? g.alias || g.name : g.name) +
+        '</h3>' +
+        (look
+          ? '<div class="variantName">' + esc(look.model.name) + '</div>'
+          : '') +
+        '<span>' +
         (m.cost ? stars(m.cost) : 'Демоподарок') +
         ' · ' +
         timeOf(m.created) +
         '</span>' +
-        btn('gift:' + g.id, 'Посмотреть') +
+        btn(
+          'gift:' + g.id + (look ? ':' + encodeLook(look) : ''),
+          'Посмотреть',
+        ) +
         '</div>'
       )
     }
@@ -860,12 +893,22 @@ async function openChat(id) {
     (rows.length === 50 ? btn('older', 'Показать ещё', 'date') : sample(c)) +
     rows.map(bubble).join('') +
     '</div><div class="composer">' +
-    btn('attach', icon('attach'), 'glass circle', 'Прикрепить файл') +
+    btn(
+      'attach',
+      mask('native/IconAttachment'),
+      'glass circle',
+      'Прикрепить файл',
+    ) +
     '<form class="glass"><input placeholder="Сообщение" autocomplete="off">' +
-    btn('market', icon('gift'), '', 'Подарок') +
-    btn('stickers', icon('smile'), '', 'Стикеры') +
+    btn('market', mask('native/AccessoryIconGift'), '', 'Подарок') +
+    btn('stickers', mask('native/AccessoryIconStickers'), '', 'Стикеры') +
     '</form>' +
-    btn('mic', icon('microphone'), 'glass circle', 'Голосовое сообщение') +
+    btn(
+      'mic',
+      mask('native/IconMicrophone'),
+      'glass circle',
+      'Голосовое сообщение',
+    ) +
     '</div>'
   oldest = rows[0]?.id
   main.hidden = false
@@ -891,18 +934,20 @@ function updateMic() {
   )
   b.innerHTML = rec
     ? '🔴'
-    : icon(typing ? 'arrow-up-circle-filled' : 'microphone')
+    : mask(typing ? 'native/SendIcon' : 'native/IconMicrophone')
   b.classList.toggle('blue', typing)
 }
 async function send(data) {
   if (!data.body && !data.file && !data.gift) return
   sheet.close()
+  if (data.gift && resolveLook(data.gift, currentLook)) data.look = currentLook
   const form = new FormData(),
     id = peer
   form.set('dest', id)
   if (quote && data.body) form.set('quote', quote)
   for (let k in data) form.set(k, data[k])
   let msg = await localChat.api('send', form)
+  playSound('MessageSent')
   if (msg.cost) balance -= msg.cost
   byId(id).last = msg
   render()
@@ -952,6 +997,7 @@ async function microphone() {
           ),
         })
     }
+    playSound('begin_record')
     recorder.start()
     updateMic()
     notice('Идёт запись. Нажмите ещё раз для отправки.')
@@ -971,7 +1017,7 @@ function upload(accept, callback) {
   input.click()
 }
 const papers = [
-  ['Классика', '#e0e9f5,#c1d5e9 55%,#dce6f2'],
+  ['Классика', '#dbddbb,#6ba587,#d5d88d,#88b884'],
   ['Сирень', '#b89bea,#a2d4ef,#ffb4c9'],
   ['Закат', '#ffce97,#eb9498,#ae87da'],
   ['Лагуна', '#b2e8de,#7abce7,#789ddb'],
@@ -979,16 +1025,26 @@ const papers = [
   ['Зелёный', '#dbedb6,#a4d7b7,#dcedaf'],
   ['Белый', '#f3f4f6,#f3f4f6'],
   ['Ночь', '#26375c,#54467d,#213553'],
+  ['Telegram', 'bg.jpeg'],
+  ['Ромашки', 'camomile.jpg'],
+  ['Размытие', 'camomile_blurred.jpg'],
+  ['Голубой', '#e0e9f5,#c1d5e9 55%,#dce6f2'],
 ]
+function paperStyle(i) {
+  if (i === 0)
+    return 'radial-gradient(ellipse at 0 0,#dbddbb,transparent 70%),radial-gradient(ellipse at 100% 15%,#6ba587,transparent 65%),radial-gradient(ellipse at 80% 100%,#d5d88d,transparent 65%),#88b884'
+
+  const val = papers[i]?.[1] || papers[0][1]
+  return val.startsWith('#')
+    ? 'linear-gradient(125deg,' + val + ')'
+    : 'url(ios/' + val + ') center/cover no-repeat'
+}
 function applyPaper() {
   main.style.background = wallpaper()
+  main.classList.toggle('picture', [9, 10].includes(state.paper))
 }
 function wallpaper() {
-  return (
-    'linear-gradient(125deg,' +
-    papers[state.paper ?? Number(!!state.dusk)][1] +
-    ')'
-  )
+  return paperStyle(state.paper ?? Number(!!state.dusk))
 }
 function paperPicker() {
   modal(
@@ -998,9 +1054,11 @@ function paperPicker() {
         .map(([title, colors], i) =>
           btn(
             'paper:' + i,
-            '<span style="background:linear-gradient(125deg,' +
-              colors +
-              ')"><b>Привет!</b><b>Как дела?</b></span>' +
+            '<span class="' +
+              ([9, 10].includes(i) ? 'picture' : '') +
+              '" style="background:' +
+              paperStyle(i) +
+              '"><b>Привет!</b><b>Как дела?</b></span>' +
               title +
               (i === (state.paper ?? Number(!!state.dusk)) ? ' ✓' : ''),
           ),
@@ -1089,7 +1147,7 @@ function messageActions(e) {
   )
 }
 const accents = [
-  '#007aff',
+  '#0088ff',
   '#0098c7',
   '#34af74',
   '#904ae2',
@@ -1183,10 +1241,12 @@ function appearance() {
       group(
         line('theme', 'Фон чата', 'camera') +
           toggle('pattern', 'Узор на фоне', !state.noPattern) +
-          toggle('effects', 'Анимации', !state.still),
+          toggle('effects', 'Анимации', !state.still) +
+          toggle('sounds', 'Звуки в чате', !!state.sounds),
       ),
   )
   $('.paperSample').style.background = wallpaper()
+  $('.paperSample').classList.toggle('picture', [9, 10].includes(state.paper))
   $('.sizing input').oninput = (e) => {
     state.textSize = +e.target.value
     preferences()
@@ -1249,6 +1309,18 @@ async function action(a) {
   const [op, ...parts] = a.split(':'),
     v = parts.join(':'),
     c = byId(v)
+  if (
+    [
+      'market',
+      'stickers',
+      'gift',
+      'chat',
+      'account',
+      'details',
+      'tab',
+    ].includes(op)
+  )
+    await catalogReady
   switch (op) {
     case 'tab':
       tab = +v
@@ -1420,9 +1492,35 @@ async function action(a) {
       }
       break
     }
+    case 'pack':
+      showStickers(v)
+      break
+    case 'sounds':
+      state.sounds = !state.sounds
+      persist()
+      appearance()
+      playSound('MessageSent')
+      break
+    case 'customize':
+      beginDesign(v)
+      break
+    case 'designTab':
+      changeTab(+v)
+      break
+    case 'pickDesign':
+      pickDesign(+v)
+      break
+    case 'designCancel':
+      giftDetail(editor.gift.id)
+      break
+    case 'designDone':
+      currentLook = encodeLook(editor.active)
+      giftDetail(editor.gift.id)
+      break
     case 'gift':
       if (!sheet.open) recipient = peer !== null && tab === 2 ? peer : null
-      giftDetail(v)
+      currentLook = parts[1] || ''
+      giftDetail(parts[0])
       break
     case 'filter':
       filter = v
@@ -1619,23 +1717,46 @@ sheet.onclick = (e) => {
   if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top)
     sheet.close()
 }
+const catalogReady = Promise.all(
+  [
+    fetch('catalog.json?v=6')
+      .then((r) => r.json())
+      .then((list) => {
+        catalog = list
+      }),
+    fetch('ios/stickers.json?v=6')
+      .then((r) => r.json())
+      .then((list) => {
+        stickers = list
+      }),
+    localChat.balance().then((n) => {
+      balance = n
+    }),
+    fetch('nft/variants.json?v=6')
+      .then((r) => r.json())
+      .then((index) => {
+        variants = index
+      }),
+  ].map((task) =>
+    task.catch(() =>
+      notice('Часть каталога не загрузилась. Обновите страницу.'),
+    ),
+  ),
+)
 async function init() {
   preferences()
   me = await localChat.api('guest')
   render()
-  ;[catalog, stickers, balance] = await Promise.all([
-    ...['catalog.json?v=5', 'ios/stickers.json'].map((url) =>
-      fetch(url).then((r) => r.json()),
-    ),
-    localChat.balance(),
-  ])
+  await catalogReady
+  if ($('.store')) gallery()
   await Promise.all(
     chats.map(
       async (c) => (c.last = (await localChat.api('chat/' + c.id)).at(-1)),
     ),
   )
   render()
-  if (matchMedia('(min-width:761px)').matches) openChat(state.hide ? 0 : 2)
+  if (peer === null && tab === 2 && matchMedia('(min-width:761px)').matches)
+    openChat(state.hide ? 0 : 2)
 }
 
 // Keep chat gestures separate from vertical scrolling and the horizontal story strip.
