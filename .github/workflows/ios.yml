@@ -23,3 +23,26 @@ jobs:
         with:
           name: Giftgram-Simulator
           path: Giftgram-Simulator.zip
+      - name: Build unsigned iPhone app
+        run: |
+          set -o pipefail
+          xcodebuild -project iOS/Giftgram.xcodeproj -scheme Giftgram -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Build" CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          ditto "$RUNNER_TEMP/Build/Build/Products/Release-iphoneos/Giftgram.app" Payload/Giftgram.app
+          ditto -c -k --keepParent Payload Giftgram-Unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Giftgram-iPhone-Unsigned
+          path: Giftgram-Unsigned.ipa
+      - name: Launch on iPhone simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,ds in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in r for d in ds if "iPhone" in d["name"]))')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/Build/Build/Products/Debug-iphonesimulator/Giftgram.app"
+          xcrun simctl launch "$device" app.giftgram.ios.client
+          sleep 6
+          xcrun simctl io "$device" screenshot Giftgram.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPhone-preview
+          path: Giftgram.png
