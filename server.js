@@ -1,3 +1,4 @@
+import {walletRoutes} from './wallet.js'
 import express from 'express'
 import {createServer} from 'node:http'
 import {Server} from 'socket.io'
@@ -67,6 +68,7 @@ app.use('/api',(req,res,next)=>{
  req.uid=req.auth.uid
  next()
 })
+walletRoutes(app,db,catalog,io)
 app.post('/api/logout',(req,res)=>{
  query('DELETE FROM sessions WHERE token=?').run(req.auth.token)
  io.in(req.auth.token).disconnectSockets()

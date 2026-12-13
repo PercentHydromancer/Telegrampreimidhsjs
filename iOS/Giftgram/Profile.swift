@@ -7,7 +7,7 @@ struct Profile: View {
     @State private var selected:CopyItem?
     @State private var editing=false
     var items:[CopyItem] {
-        store.state.inventory.filter { segment==0 || (segment==1 ? !$0.chain : $0.chain) }
+        store.wallet.inventory.filter { segment==0 || (segment==1 ? !$0.chain : $0.chain) }
     }
     var body: some View {
         NavigationStack {
@@ -15,13 +15,15 @@ struct Profile: View {
                 VStack(spacing:12) {
                     Avatar(name:store.state.name,photo:store.state.photo,size:102)
                     Text(store.state.name).font(.title2.bold())
-                    Text(store.state.bio.isEmpty ? "Администратор коллекции":store.state.bio).foregroundStyle(.secondary)
+                    if !store.state.bio.isEmpty {Text(store.state.bio).foregroundStyle(.secondary)}
+                    if store.wallet.owner {Label("Владелец",systemImage:"checkmark.seal.fill").foregroundStyle(.blue)}
+                    NavigationLink { StarsView() } label:{ StarPill(value:store.wallet.stars) }
                     HStack {
                         Button {store.open(-1)} label:{Label("Избранное",systemImage:"bookmark.fill")}
                         Button {store.tab=2} label:{Label("Маркет",systemImage:"gift.fill")}
                     }.buttonStyle(.bordered)
                     Picker("Подарки",selection:$segment) {
-                        Text("Все · \(store.state.inventory.count)").tag(0)
+                        Text("Все · \(store.wallet.inventory.count)").tag(0)
                         Text("Обычные").tag(1)
                         Text("Блокчейн").tag(2)
                     }.pickerStyle(.segmented)
@@ -42,6 +44,7 @@ struct Profile: View {
                     }
                 }.padding()
             }
+            .refreshable {await store.refreshWallet()}.task {await store.refreshWallet()}
             .navigationTitle("Мой профиль").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.topBarLeading){NavigationLink("История"){History()}}
@@ -100,13 +103,95 @@ struct Editor:View {
         }
     }
 }
+struct EntryRow:View {
+    let entry:Entry
+    var body:some View {
+        HStack {
+            VStack(alignment:.leading,spacing:4){
+                Text(entry.note).font(.subheadline.weight(.medium))
+                Text(Date(timeIntervalSince1970:entry.created/1000).formatted(date:.abbreviated,time:.shortened)).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if entry.delta != 0 {
+                Text((entry.delta>0 ? "+":"")+String(entry.delta)+" ⭐").foregroundStyle(entry.delta>0 ? Color.green : Color.red).monospacedDigit()
+            }
+        }
+    }
+}
 struct History:View {
     @EnvironmentObject var store:Store
     var body:some View {
         List {
-            if store.state.history.isEmpty {Text("Операций пока нет").foregroundStyle(.secondary)}
-            ForEach(store.state.history.indices,id:\.self){i in Text(store.state.history[i])}
-        }.navigationTitle("История")
+            if store.wallet.history.isEmpty {Text("Операций пока нет").foregroundStyle(.secondary)}
+            ForEach(store.wallet.history){EntryRow(entry:$0)}
+        }.navigationTitle("История").refreshable {await store.refreshWallet()}
+    }
+}
+struct StarsView:View {
+    @EnvironmentObject var store:Store
+    @State private var code=""
+    @State private var recipient=0
+    @State private var amount=""
+    @State private var notice=""
+    @State private var confirm=false
+    @State private var pending:WalletOperation?
+    var body:some View {
+        List {
+            Section {
+                VStack(spacing:6){
+                    Image(systemName:"star.fill").font(.system(size:72)).foregroundStyle(.orange.gradient).shadow(color:.orange.opacity(0.3),radius:12,y:6)
+                    Text(store.wallet.stars,format:.number).font(.largeTitle.bold()).contentTransition(.numericText())
+                    Text("Баланс Giftgram").foregroundStyle(.secondary)
+                }.frame(maxWidth:.infinity).padding(.vertical,10)
+            }.listRowBackground(Color.clear)
+            if !store.connected {
+                Text("Подключите свой сервер в настройках. Баланс хранится на сервере.")
+            } else if store.wallet.owner {
+                Section("Владелец · ручная выдача"){
+                    Picker("Кому",selection:$recipient){
+                        ForEach(store.members){person in Text(person.name+" · @"+person.login).tag(person.id)}
+                    }
+                    TextField("Количество от 1 до 1 000 000",text:$amount).keyboardType(.numberPad)
+                    Button("Выдать звёзды"){
+                        pending=WalletOperation(action:"grant",to:recipient,amount:Int(amount))
+                        confirm=true
+                    }.disabled(store.working || recipient==0 || !(1...1000000).contains(Int(amount) ?? 0))
+                }
+            } else {
+                Section {
+                    Text("Звёзды выдаёт только владелец сервера.")
+                    DisclosureGroup("Подтвердить права владельца"){
+                        SecureField("Одноразовый код",text:$code).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Button("Подтвердить"){run(WalletOperation(action:"pair",code:code));code=""}.disabled(store.working || code.isEmpty)
+                        Text("Код создаётся командой npm run owner на вашем сервере и действует 10 минут.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if !notice.isEmpty {Text(notice).font(.subheadline)}
+            Section("Последние операции"){
+                ForEach(store.wallet.history.prefix(10)){EntryRow(entry:$0)}
+                NavigationLink("Вся история"){History()}
+            }
+        }
+        .navigationTitle("Мои звёзды").navigationBarTitleDisplayMode(.inline)
+        .task {
+            await store.refreshPeople();await store.refreshWallet()
+            recipient=store.state.identity ?? 0
+        }
+        .refreshable {await store.refreshPeople();await store.refreshWallet()}
+        .alert("Выдать "+amount+" ⭐ пользователю @"+(store.members.first{$0.id==recipient}?.login ?? "")+"?",isPresented:$confirm){
+            Button("Отмена",role:.cancel){}
+            Button("Выдать"){if let pending {run(pending)}}
+        }
+    }
+    func run(_ op:WalletOperation){
+        Task {
+            do {
+                try await store.perform(op)
+                amount=""
+                notice=op.action=="pair" ? "Права подтверждены":"Звёзды выданы"
+            }catch{notice=error.localizedDescription}
+        }
     }
 }
 struct SettingsPage:View {
@@ -133,9 +218,8 @@ struct SettingsPage:View {
                     HStack {Text("А").font(.caption);Slider(value:$fontSize,in:14...25,step:1);Text("А").font(.title2)}
                     NavigationLink("Галерея анимаций"){Gallery()}
                 }
-                Section("Коллекция · Демо") {
-                    LabeledContent("Баланс",value:"⭐ \(store.state.stars)")
-                    Button("Добавить 1 000 демозвёзд"){store.state.stars+=1000;store.log("Пополнение · ⭐ 1000")}
+                Section("Коллекция") {
+                    NavigationLink {StarsView()} label:{HStack{Label("Мои звёзды",systemImage:"star.fill");Spacer();StarPill(value:store.wallet.stars)}}
                     NavigationLink("История подарков"){History()}
                 }
                 Section {
@@ -150,7 +234,7 @@ struct SettingsPage:View {
                 Section {
                     Link("Исходный код Giftgram",destination:URL(string:"https://github.com/PercentHydromancer/Telegrampreimidhsjs")!)
                     Link("Telegram для iOS · исходный код",destination:URL(string:"https://github.com/TelegramMessenger/Telegram-iOS")!)
-                    Text("Giftgram — независимое приложение. Маркет, звёзды и блокчейн работают в деморежиме.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Giftgram — независимое приложение. Звёзды действуют внутри Giftgram. Блокчейн имитируется.").font(.footnote).foregroundStyle(.secondary)
                 }
             }.navigationTitle("Настройки").onAppear{address=store.state.server}.sheet(isPresented:$editing){Editor()}
         }

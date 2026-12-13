@@ -1,1 +1,20 @@
-{"name":"giftgram","version":"1.0.0","private":true,"type":"module","engines":{"node":">=22.13"},"scripts":{"start":"node server.js","test":"node --test test.js"},"dependencies":{"express":"^5.3.0","express-rate-limit":"^8.7.6","multer":"^2.5.0","socket.io":"^4.8.4"}}
+{
+  "name": "giftgram",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js",
+    "owner": "node owner.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.4"
+  }
+}

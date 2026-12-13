@@ -7,7 +7,9 @@ struct Gift: Codable, Identifiable, Hashable {
     var price: Int { (Int(id.suffix(3)) ?? 1) % 35 * 10 + 50 }
 }
 struct CopyItem: Codable, Identifiable {
-    var id = UUID()
+    let id: String
+    let holder: Int
+    let version: Int
     let gift: Gift
     let number: Int
     var chain = false
@@ -33,15 +35,38 @@ struct Message: Codable, Identifiable {
     var mime = ""
     var date = Date()
 }
+struct Entry: Decodable,Identifiable {
+    let id:Int
+    let note:String
+    let created:Double
+    let delta:Int
+}
+struct Wallet: Decodable {
+    var owner=false
+    var stars=0
+    var inventory=[CopyItem]()
+    var market=[CopyItem]()
+    var history=[Entry]()
+}
+struct WalletOperation: Encodable {
+    let action:String
+    var nonce=UUID()
+    var to:Int?
+    var amount:Int?
+    var code:String?
+    var gift:String?
+    var id:String?
+    var version:Int?
+}
+struct Failure: Decodable,LocalizedError {
+    let error:String
+    var errorDescription:String? { error }
+}
 struct LocalState: Codable {
-    var name = "Администратор"
+    var name = "Пользователь"
     var bio = ""
     var photo = ""
-    var stars = 10000
-    var inventory = [CopyItem]()
     var favorites = Set<String>()
-    var history = [String]()
-    var serial = 1000
     var messages = [Message]()
     var server = ""
     var identity: Int?
@@ -85,27 +110,33 @@ enum AppError: LocalizedError {
         let file = Store.documents.appendingPathComponent("profile.json")
         if let bytes = try? Data(contentsOf: file), let old = try? JSONDecoder().decode(LocalState.self, from: bytes) {
             state = old
-        } else {
-            var initial = LocalState()
-            initial.inventory = gifts.prefix(6).enumerated().map { CopyItem(gift:$0.element,number:900+$0.offset) }
-            state = initial
+            if state.name == "Администратор" { state.name="Пользователь" }
         }
     }
     private func save() {
         do { try JSONEncoder().encode(state).write(to:saveURL, options:.atomic) }
         catch { problem = "Не удалось сохранить данные на устройстве." }
     }
-    func log(_ text: String) {
-        let date = Date.now.formatted(date:.abbreviated,time:.shortened)
-        state.history.insert(text+" · "+date, at:0)
+    @Published var wallet=Wallet()
+    @Published var working=false
+    private var revision=0
+    func refreshWallet() async {
+        guard connected && !working else {return}
+        let current=revision
+        do {
+            let bytes=try await request("wallet")
+            let value=try JSONDecoder().decode(Wallet.self,from:bytes)
+            if revision==current && !working {wallet=value}
+        } catch { if !Task.isCancelled && revision==current {wallet.owner=false} }
     }
-    func acquire(_ gift: Gift, free: Bool = false) {
-        guard free || state.stars >= gift.price else { problem = "Недостаточно демозвёзд"; return }
-        if !free { state.stars -= gift.price }
-        state.serial += 1
-        let item = CopyItem(gift:gift,number:state.serial)
-        state.inventory.insert(item, at:0)
-        log((free ? "Выдано" : "Куплено")+" · "+gift.name+" #"+String(item.number))
+    func perform(_ operation:WalletOperation) async throws {
+        guard connected else {throw AppError.offline}
+        guard !working else {throw Failure(error:"Предыдущая операция ещё выполняется")}
+        working=true;revision+=1
+        defer {working=false}
+        let data=try JSONEncoder().encode(operation)
+        let bytes=try await request("wallet",data:data)
+        wallet=try JSONDecoder().decode(Wallet.self,from:bytes)
     }
     var peers: [Member] { members.filter { $0.id != state.identity } }
     func title(_ id: Int) -> String {
@@ -122,11 +153,15 @@ enum AppError: LocalizedError {
         req.cachePolicy = .reloadIgnoringLocalCacheData
         if let data { req.httpMethod="POST";req.httpBody=data;req.setValue(type,forHTTPHeaderField:"Content-Type") }
         let (bytes,response) = try await URLSession.shared.data(for:req)
-        guard current == epoch,let http = response as? HTTPURLResponse,http.statusCode == 200 else { throw AppError.offline }
+        guard current == epoch,let http = response as? HTTPURLResponse else {throw AppError.offline}
+        if http.statusCode != 200 {
+            if let error=try? JSONDecoder().decode(Failure.self,from:bytes){throw error}
+            throw AppError.offline
+        }
         return bytes
     }
     func connect(_ address: String) async {
-        epoch = UUID(); connected=false; members=[]
+        epoch = UUID(); connected=false; members=[];wallet=Wallet();revision+=1;chatPath=[]
         let old = state.server
         state.server = address.trimmingCharacters(in:.whitespacesAndNewlines)
         if old != state.server { state.identity = nil; state.messages.removeAll { $0.chat != -1 } }
@@ -139,6 +174,7 @@ enum AppError: LocalizedError {
             state.identity = directory.me.id; members=directory.users; connected=true
             if directory.me.name.hasPrefix("Гость ") { try await updateProfile() }
             else { state.name=directory.me.name;state.photo=directory.me.photo;state.bio=directory.me.bio }
+            await refreshWallet()
             await refresh(0)
         } catch { problem=error.localizedDescription }
     }
