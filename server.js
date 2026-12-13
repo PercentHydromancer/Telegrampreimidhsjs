@@ -18,7 +18,15 @@ CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, sender INTEGER, dest
 CREATE INDEX IF NOT EXISTS conversation ON messages(sender,dest,id);`)
 const query=sql=>db.prepare(sql)
 const app=express(),http=createServer(app)
-const trusted=req=>!req.headers.origin||new URL(req.headers.origin).host===req.headers.host
+const publicOrigin=process.env.PUBLIC_ORIGIN && new URL(process.env.PUBLIC_ORIGIN).origin
+function trusted(req){
+ const origin=req.headers.origin
+ if(!origin)return true
+ try{
+  const url=new URL(origin)
+  return ['https:','http:'].includes(url.protocol) && (url.host===req.headers.host || url.origin===publicOrigin)
+ }catch{return false}
+}
 const io=new Server(http,{allowRequest:(req,done)=>{try{done(null,trusted(req))}catch{done(null,false)}}})
 const catalog=JSON.parse(readFileSync('public/catalog.json'))
 const stickers=new Set(['DuckNothingFound','settings/DiscussionGroupsDucks','SearchingDuck','general/PartyPopper','settings/Congratulations','settings/UtyanDisappear'].map(n=>'asset:'+n))
