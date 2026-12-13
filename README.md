@@ -1,5 +1,9 @@
 # Giftgram
 
+**[Telegram для iPhone — все исходники с зависимостями](https://github.com/PercentHydromancer/Telegrampreimidhsjs/tree/telegram-ios-full)** · [Скачать ZIP](https://github.com/PercentHydromancer/Telegrampreimidhsjs/archive/refs/heads/telegram-ios-full.zip)
+
+В ветке `telegram-ios-full` собран снимок [Telegram-iOS 4334a025](https://github.com/TelegramMessenger/Telegram-iOS/tree/4334a025cfdfcbf10ed5d98d5f07914797e7c19f) с файлами всех 14 закреплённых подмодулей и изображениями Git LFS. Всего 56 301 файл. Для сборки официального клиента требуются Xcode, собственные параметры Telegram API и подпись Apple.
+
 **[Нативное приложение для iPhone](iOS/README.md)** · [Проект Xcode](iOS/Giftgram.xcodeproj) · [Сборки iOS](https://github.com/PercentHydromancer/Telegrampreimidhsjs/actions/workflows/ios.yml) · [Снимок Telegram-iOS](vendor/Telegram-iOS)
 
 ## Сервер и предыдущий веб-клиент
