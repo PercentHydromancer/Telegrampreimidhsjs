@@ -214,6 +214,7 @@ const motion = (path) =>
 const empty = (title, path = 'ChatListNoResults') =>
   '<div class="empty">' + motion('ios/' + path) + title + '</div>'
 function render(reset = false) {
+  dismissTools()
   let scroll = reset ? 0 : screenEl.scrollTop
   let list = visible().filter((c) => !state.archive.includes(c.id))
   const count = list.reduce((s, c) => s + unread(c), 0)
@@ -845,7 +846,9 @@ async function action(a) {
       }
       modal(
         c.id === 1 ? 'Моя история' : c.name,
-        '<img class="story" src="' +
+        '<span class="story-progress"></span><img class="story" data-story="story:' +
+          v +
+          '" src="' +
           (c.id === 1 ? storyPhoto : c.image) +
           '">' +
           (c.id === 1
@@ -958,4 +961,131 @@ async function init() {
   render()
   if (matchMedia('(min-width:761px)').matches) openChat(state.hide ? 0 : 2)
 }
+
+// Keep chat gestures separate from vertical scrolling and the horizontal story strip.
+let gesture, exposed
+function dismissTools() {
+  if (!exposed) return
+  const { row, tools } = exposed
+  row.style.transition = 'transform .2s ease-out'
+  row.style.transform = ''
+  setTimeout(() => tools.remove(), 200)
+  exposed = null
+}
+screenEl.addEventListener('scroll', () => {
+  screenEl.classList.toggle('scrolled', screenEl.scrollTop > 5)
+  const strip = $('.strip')
+  if (strip) {
+    const fraction = Math.min(screenEl.scrollTop / 90, 1)
+    strip.style.transform = 'scale(' + (1 - fraction * 0.32) + ')'
+    strip.style.opacity = 1 - fraction
+  }
+  dismissTools()
+})
+document.addEventListener(
+  'click',
+  (e) => {
+    if (!exposed) return
+    if (exposed.row.contains(e.target)) e.stopPropagation()
+    dismissTools()
+  },
+  true,
+)
+document.addEventListener(
+  'touchstart',
+  (e) => {
+    if (sheet.open || e.touches.length !== 1) return
+    const row = e.target.closest('section>.row')
+    const back = e.target.closest('#log') && innerWidth <= 760
+    if (!back && (!row || tab !== 2 || edit || exposed)) return
+    const { clientX: x, clientY: y } = e.touches[0]
+    gesture = { row, back, x, y, dx: 0 }
+  },
+  { passive: true },
+)
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (!gesture) return
+    const { row, back, x, y } = gesture
+    const t = e.touches[0],
+      dx = t.clientX - x
+    if (!gesture.dx && Math.abs(t.clientY - y) > Math.abs(dx)) {
+      gesture = null
+      return
+    }
+    if (!gesture.dx && Math.abs(dx) < 9) return
+    if (back) {
+      gesture.dx = Math.max(0, dx)
+      main.style.transform = 'translateX(' + gesture.dx + 'px)'
+    } else if (dx < 0 || gesture.dx) {
+      if (!exposed) {
+        const id = row.dataset.act.split(':')[1]
+        const tools = document.createElement('div')
+        tools.className = 'row-tools'
+        tools.style.height = row.offsetHeight + 'px'
+        tools.innerHTML =
+          btn(
+            'pin:' + id,
+            icon('pin-filled') + (pinned(byId(id)) ? 'Открепить' : 'Закрепить'),
+          ) +
+          btn(
+            'archive:' + id,
+            icon('archive') +
+              (state.archive.includes(+id) ? 'Вернуть' : 'В архив'),
+          )
+        row.before(tools)
+        exposed = { row, tools }
+      }
+      gesture.dx = Math.min(0, Math.max(-160, dx))
+      row.style.transition = 'none'
+      row.style.transform = 'translateX(' + gesture.dx + 'px)'
+    }
+  },
+  { passive: true },
+)
+function release(cancelled) {
+  if (!gesture) return
+  const { dx, back, row } = gesture
+  gesture = null
+  if (back && dx) {
+    const close = !cancelled && dx > innerWidth * 0.28
+    main.style.transform = ''
+    main.animate(
+      [
+        { transform: 'translateX(' + dx + 'px)' },
+        { transform: close ? 'translateX(100%)' : 'none' },
+      ],
+      { duration: 165, easing: 'ease-out' },
+    ).onfinish = () => {
+      if (close) leave()
+    }
+  } else if (exposed) {
+    if (cancelled || dx > -55) dismissTools()
+    else {
+      row.style.transition = 'transform .18s ease-out'
+      row.style.transform = 'translateX(-160px)'
+    }
+  }
+}
+document.addEventListener('touchend', () => release(false))
+document.addEventListener('touchcancel', () => release(true))
+function stepStory(offset) {
+  const current = $('.story')
+  if (!current) return
+  const items = Array.from($('.strip').querySelectorAll('[data-act^="story:"]'))
+  const next =
+    items[
+      items.findIndex((b) => b.dataset.act === current.dataset.story) + offset
+    ]
+  if (next) action(next.dataset.act)
+  else sheet.close()
+}
+sheet.addEventListener('animationend', (e) => {
+  if (e.animationName === 'progress') stepStory(1)
+})
+sheet.addEventListener('click', (e) => {
+  if (e.target.matches('.story'))
+    stepStory(e.offsetX < e.target.width * 0.32 ? -1 : 1)
+})
 init()
