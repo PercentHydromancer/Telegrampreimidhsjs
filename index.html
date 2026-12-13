@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head>
+<base href="./public/"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Giftgram">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Giftgram • Чаты</title><link rel="stylesheet" href="telegram/roboto.css"><link rel="stylesheet" href="telegram/icons.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="web.css">
+<script defer src="local.js"></script><script defer src="icons.js"></script><script defer src="lottie.js"></script><script defer src="chat.js"></script>
+<style>
+.deviceInfo{font-size:13px;line-height:1.55;color:var(--muted);padding:10px 76px 20px 20px}
+.deviceInfo a{display:inline;padding:0;color:var(--blue)}
+@media(max-width:720px){.deviceInfo{padding-bottom:22px}}
+</style></head><body>
+<div id="auth">Giftgram…</div>
+<div id="app" hidden>
+<aside>
+<header><button id="menu" data-icon="hamburger" title="Меню"></button>
+<label class="search"><i data-icon="search"></i><input id="filter" type="search" placeholder="Поиск"></label></header>
+<nav id="folders"><button class="active">Все чаты</button><button>Личные</button><button>Заметки</button><button>Боты</button></nav>
+<div id="chats"></div>
+<div class="deviceInfo">Локальная версия · Данные в этом браузере<br><a href="https://github.com/PercentHydromancer/Telegrampreimidhsjs/blob/main/iOS/README.md">Приложение для iPhone ↗</a></div>
+<button class="round" id="compose" title="Новая запись" data-icon="edit"></button>
+<footer id="mobileNav"><button data-icon="edit" title="Запись" id="contacts"></button><button id="all" data-icon="message" title="Чаты"></button><a href="gifts.html" data-icon="gift" title="Подарки"></a><button id="edit" title="Настройки" data-icon="settings"></button></footer>
+</aside>
+<main>
+<header><button id="back" data-icon="arrow-left" title="К чатам"></button><button id="contact"></button><button id="phone" data-icon="phone" title="Аудиозвонок"></button><button id="video" data-icon="video" title="Видеозвонок"></button><button id="find" data-icon="search" title="Искать в чате"></button><button id="more" data-icon="more" title="Ещё"></button></header>
+<div id="findbar" hidden><input type="search" id="searchText" placeholder="Поиск по загруженным сообщениям"><button id="next" data-icon="arrow-down" title="Следующее"></button><button id="hideFind" data-icon="close" title="Закрыть"></button></div>
+<section id="messages"></section>
+<div id="bottom">
+<div id="attachment" hidden><span id="fileName"></span><button id="remove" data-icon="x" title="Убрать"></button></div>
+<form id="composer">
+<input id="upload" type="file" hidden><button type="button" id="emoji" data-icon="smile" title="Эмодзи"></button>
+<textarea id="body" rows="1" maxlength="4000" placeholder="Сообщение"></textarea>
+<button type="button" id="gift" title="Отправить подарок" data-icon="gift"></button>
+<button type="button" id="attach" data-icon="attach" title="Прикрепить файл"></button><button type="button" id="mic" title="Записать голосовое" data-icon="microphone"></button><button class="round" id="send" title="Отправить" data-icon="send-horizontal"></button>
+</form></div>
+<div id="emojis" hidden></div></main></div>
+<div id="popup" hidden></div>
+<dialog id="details"><header><h2>Информация</h2><button data-close data-icon="close"></button></header><div id="about"></div></dialog>
+<dialog id="newChat"><header><h2>Новая запись</h2><button data-close data-icon="close"></button></header><input type="search" id="recipient" placeholder="Найти собеседника"><div id="people"></div></dialog>
+
+<dialog id="profile"><form id="settings"><header><h2>Мой профиль</h2><button type="button" data-close data-icon="x"></button></header>
+<label class="photo"><img id="photo" alt="Фото"><input id="photoInput" hidden type="file" accept="image/*"><span>Изменить фото</span></label>
+Имя<input id="name" maxlength="40" required>О себе<textarea id="bio" maxlength="180"></textarea>
+<button class="primary">Сохранить</button></form></dialog>
+<dialog id="picker"><header><h2>Подарки</h2><button data-close data-icon="x"></button></header><input id="searchGift" placeholder="Найти подарок"><div id="options"></div></dialog>
+<dialog id="call"><h2 id="caller"></h2><p id="status"></p><div id="screen"><video autoplay playsinline id="remote"></video><video autoplay muted playsinline id="local"></video></div>
+<footer><button class="round" id="accept" title="Ответить" data-icon="phone"></button><button id="mute" title="Микрофон" data-icon="microphone"></button><button id="cam" title="Камера" data-icon="video"></button><button class="round" id="hangup" title="Завершить" data-icon="phone-off"></button></footer></dialog>
+<div id="notice" hidden></div></body></html>

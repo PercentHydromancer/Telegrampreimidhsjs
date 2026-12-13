@@ -1,3 +1,4 @@
+const deviceOnly=typeof localChat!=="undefined"
 const icon=name=>'<i aria-hidden="true" class="tg icon-'+name+'"></i>'
 for(const n of ['hamburger','search','user','message','settings','gift','video','phone','smile','more','arrow-down','close','attach','microphone','edit'])icons[n]=icon(n)
 icons.mic=icon('microphone');icons['send-horizontal']=icon('send');icons.x=icon('close')
@@ -13,6 +14,7 @@ function notice(text){
  n.textContent=text;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,4000)
 }
 async function api(url,data){
+ if(deviceOnly)return localChat.api(url,data)
  const opts=!data?{}:data instanceof FormData?{method:'POST',body:data}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}
  const r=await fetch('/api/'+url,opts)
  if(!r.ok)throw Error(r.status===429?'Слишком много запросов. Попробуйте позже':await r.text())
@@ -22,17 +24,17 @@ window.onunhandledrejection=e=>notice(e.reason.message)
 const bots={'-1':{name:'Giftgram',summary:'Выбрать подарок',image:'Plush Pepe'},'-2':{name:'Стикеры',summary:'Анимированные стикеры',image:'Toy Bear'}}
 const recent={}
 let folder=0
-const nameOf=id=>id<0?bots[id].name:id===0?'Общий чат':users[id]?.name||'Пользователь'
+const nameOf=id=>id<0?bots[id].name:id===0?(deviceOnly?'Заметки':'Общий чат'):users[id]?.name||'Пользователь'
 const chatTitle=id=>id===me.id?'Избранное':nameOf(id)
 function avatar(id,personal=false){
  const u=users[id],bot=bots[id],saved=id===me.id&&!personal
  const color=saved?204:!id?155:bot?(id===-1?258:340):((id*71+204)%360)
- const content=bot?'<img src="/webp/'+catalog.find(i=>i.name===bot.image)?.id+'.webp">':saved?icon('saved-messages'):!id?icon('group'):u?.photo?'<img src="'+u.photo+'">':esc(Array.from(nameOf(id))[0].toUpperCase())
+ const content=bot?'<img src="./webp/'+catalog.find(i=>i.name===bot.image)?.id+'.webp">':saved?icon('saved-messages'):!id?icon('group'):u?.photo?'<img src="'+u.photo+'">':esc(Array.from(nameOf(id))[0].toUpperCase())
  return '<i class="avatar '+(online.includes(id)&&!saved?'online ':'')+(bot?'botPic':'')+'" style="background:linear-gradient(155deg,hsl('+color+' 87% 73%),hsl('+color+' 76% 49%))">'+content+'</i>'
 }
 function label(id,head=false){
  const u=users[id]
- let sub=id<0?(head?'бот':bots[id].summary):!id?(head?online.length+' в сети':'Группа для всех участников'):id===me.id?'Сохранённые сообщения':online.includes(id)?'в сети':'@'+u?.login
+ let sub=id<0?(head?'бот':bots[id].summary):!id?(deviceOnly?'Только на этом устройстве':(head?online.length+' в сети':'Группа для всех участников')):id===me.id?'Сохранённые сообщения':online.includes(id)?'в сети':'@'+u?.login
  if(!head&&previews[id])sub=previews[id]
  return avatar(id)+'<span>'+esc(chatTitle(id))+'<small>'+esc(sub)+'</small></span>'
 }
@@ -51,7 +53,7 @@ Array.from($('folders').children).forEach((el,i)=>el.onclick=()=>changeFolder(i)
 $('all').onclick=()=>{$('filter').value='';changeFolder(0)}
 $('contact').onclick=()=>{
  if(peer===me.id)return edit()
- const sub=peer<0?'Локальный бот Giftgram':peer===0?'Сообщения видны всем участникам':('@'+users[peer].login+' · '+(users[peer].bio||'Нет описания'))
+ const sub=peer<0?'Локальный бот Giftgram':peer===0?(deviceOnly?'Записи сохраняются только в этом браузере':'Сообщения видны всем участникам'):('@'+users[peer].login+' · '+(users[peer].bio||'Нет описания'))
  $('about').innerHTML=avatar(peer)+'<h2>'+esc(chatTitle(peer))+'</h2><p>'+esc(sub)+'</p>'
  $('details').showModal()
 }
@@ -81,11 +83,11 @@ const animations=new IntersectionObserver(entries=>entries.forEach(async e=>{
  if(players.has(el))return
  const id=el.dataset.id
  try{
-  const r=await fetch((el.dataset.asset?'/telegram/tgs/':'/tgs/')+id+'.tgs'),animationData=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  const r=await fetch((el.dataset.asset?'./telegram/tgs/':'./tgs/')+id+'.tgs'),animationData=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
   if(!el.isConnected||players.has(el))return
   const p=lottie.loadAnimation({container:el,renderer:'canvas',loop:!!el.dataset.asset,autoplay:true,animationData})
   players.set(el,p);el.onclick=()=>p.goToAndPlay(0,true)
- }catch{el.innerHTML='<img src="/webp/'+id+'.webp">'}
+ }catch{el.innerHTML='<img src="./webp/'+id+'.webp">'}
 }))
 function bubble(m){
  const el=document.createElement('article')
@@ -96,9 +98,9 @@ function bubble(m){
   if(!m.gift.startsWith('asset:'))el.append(catalog.find(i=>i.id===m.gift)?.name||'Подарок')
  }
  if(m.file){
-  const url='/api/file/'+m.id,kind=m.mime.split('/')[0]
+  const url=deviceOnly?URL.createObjectURL(m.file):'/api/file/'+m.id,kind=m.mime.split('/')[0]
   if(['audio','video','image'].includes(kind)){
-   const a=document.createElement(kind==='image'?'img':kind);a.controls=true;a.preload='metadata';a.src=url+'?play=1';a.onerror=()=>a.remove();el.append(a)
+   const a=document.createElement(kind==='image'?'img':kind);a.controls=true;a.preload='metadata';a.src=deviceOnly?url:url+'?play=1';a.onerror=()=>a.remove();el.append(a)
   }
   const link=document.createElement('a');link.textContent='↓ '+m.filename;link.href=url;link.download=m.filename;el.append(link)
  }
@@ -123,6 +125,7 @@ function openChat(id,show=true){
  if(rec)return notice('Сначала завершите запись')
  $('findbar').hidden=$('emojis').hidden=true;peer=id;version++;unread[id]=0;paint()
  if(show)$('app').classList.add('opened')
+ if(deviceOnly)log.querySelectorAll('a[href^="blob:"]').forEach(a=>URL.revokeObjectURL(a.href))
  animations.disconnect();players.forEach(p=>p.destroy());players.clear();log.replaceChildren()
  attach(null);$('body').value='';inputChange();$('attach').hidden=id<0;$('bottom').classList.toggle('bot',id<0);if(id<0)botChat();else load()
 }
@@ -180,7 +183,7 @@ $('mic').onclick=async()=>{
 }
 function gifts(){
  const q=$('searchGift').value.toLowerCase()
- $('options').innerHTML=catalog.filter(i=>i.name.toLowerCase().includes(q)).map(i=>'<button data-gift="'+i.id+'"><img loading="lazy" src="/webp/'+i.id+'.webp">'+esc(i.name)+'</button>').join('')
+ $('options').innerHTML=catalog.filter(i=>i.name.toLowerCase().includes(q)).map(i=>'<button data-gift="'+i.id+'"><img loading="lazy" src="./webp/'+i.id+'.webp">'+esc(i.name)+'</button>').join('')
 }
 $('gift').onclick=()=>{gifts();$('picker').showModal()}
 $('searchGift').oninput=gifts
@@ -245,7 +248,8 @@ async function start(){
  await api('guest',{});const state=await api('me')
  me=state.me;ice=state.ice;users=Object.fromEntries(state.users.map(u=>[u.id,u]))
  $('auth').hidden=true;$('app').hidden=false
- catalog=await (await fetch('/catalog.json')).json()
+ catalog=await (await fetch('./catalog.json')).json()
+ if(!deviceOnly){
  socket=io()
  socket.on('person',u=>{users[u.id]=u;if(u.id===me.id)me=u;paint()})
  socket.on('online',list=>{online=list;paint()})
@@ -268,11 +272,16 @@ async function start(){
    else c.queue.push(p.candidate)
   }catch{if(call===c){finish();notice('Ошибка соединения')}}
  })
+ }
  const rows=await api('recent')
  for(const m of rows){recent[m.peer]=m.created;previews[m.peer]=m.body||m.filename||'Подарок'}
  openChat(rows[0]?.peer??-1,false)
 }
-start().catch(e=>{$('auth').textContent='Ошибка подключения. Обновите страницу';notice(e.message)})
+start().catch(e=>{
+ $('auth').hidden=false;$('app').hidden=true
+ $('auth').innerHTML='<div style="text-align:center">Не удалось загрузить чаты.<a href="./gifts.html">Открыть подарки</a><button style="margin:auto" onclick="location.reload()">Повторить</button></div>'
+ notice(e.message)
+})
 
 // A server relay keeps calls usable on networks without a working ICE route.
 function watchConnection(c){
@@ -422,7 +431,7 @@ function toggleMenu(target,items){
 }
 function theme(){document.body.classList.toggle('dark');localStorage.ggTheme=document.body.classList.contains('dark')?'dark':'light'}
 document.body.classList.toggle('dark',localStorage.ggTheme==='dark')
-$('menu').onclick=()=>toggleMenu($('menu'),[['user',me.name,edit],['saved-messages','Избранное',()=>openChat(me.id)],['group','Контакты',()=>recipient(null)],['gift','Подарки',()=>location.assign('gifts.html')],['settings','Настройки профиля',edit],['darkmode',document.body.classList.contains('dark')?'Светлая тема':'Тёмная тема',theme]])
+$('menu').onclick=()=>toggleMenu($('menu'),[['user',me.name,edit],['saved-messages','Избранное',()=>openChat(me.id)],['group',deviceOnly?'Новая запись':'Контакты',()=>recipient(null)],['gift','Подарки',()=>location.assign('gifts.html')],['settings','Настройки профиля',edit],['darkmode',document.body.classList.contains('dark')?'Светлая тема':'Тёмная тема',theme]])
 $('more').onclick=()=>toggleMenu($('more'),[['info','Информация',()=>$('contact').click()],['search','Поиск',()=>$('find').click()],['gift','Подарки',()=>$('gift').click()],['brush','Сменить фон',()=>{document.body.classList.toggle('blue');localStorage.ggBlue=document.body.classList.contains('blue')?'1':'0'}]])
 document.body.classList.toggle('blue',localStorage.ggBlue==='1')
 document.addEventListener('click',e=>{

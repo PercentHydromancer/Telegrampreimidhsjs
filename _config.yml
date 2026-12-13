@@ -1,0 +1,18 @@
+title: Giftgram
+exclude:
+  - vendor
+  - iOS
+  - node_modules
+  - store
+  - README.md
+  - native-calls.js
+  - server.js
+  - rooms.js
+  - owner.js
+  - wallet.js
+  - test.js
+  - package.json
+  - package-lock.json
+  - .gitmodules
+include:
+  - public
