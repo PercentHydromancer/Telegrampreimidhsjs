@@ -1,606 +1,790 @@
 [
   {
     "id": "6005797617768858105",
-    "name": "Artisan Brick"
+    "name": "Artisan Brick",
+    "stars": 125
   },
   {
     "id": "5933629604416717361",
-    "name": "Astral Shard"
+    "name": "Astral Shard",
+    "stars": 3500
   },
   {
     "id": "5782984811920491178",
-    "name": "B-Day Candle"
+    "name": "B-Day Candle",
+    "stars": 125
   },
   {
     "id": "5882252952218894938",
-    "name": "Berry Box"
+    "name": "Berry Box",
+    "stars": 330
   },
   {
     "id": "6028283532500009446",
-    "name": "Big Year"
+    "name": "Big Year",
+    "stars": 310
   },
   {
     "id": "5902339509239940491",
-    "name": "Bling Binky"
+    "name": "Bling Binky",
+    "stars": 125
   },
   {
     "id": "5870661333703197240",
-    "name": "Bonded Ring"
+    "name": "Bonded Ring",
+    "stars": 350
   },
   {
     "id": "5895544372761461960",
-    "name": "Bow Tie"
+    "name": "Bow Tie",
+    "stars": 200
   },
   {
     "id": "5935936766358847989",
-    "name": "Bunny Muffin"
+    "name": "Bunny Muffin",
+    "stars": 140
   },
   {
     "id": "6003373314888696650",
-    "name": "Candy Cane"
+    "name": "Candy Cane",
+    "stars": 250
   },
   {
     "id": "5960747083030856414",
-    "name": "Clover Pin"
+    "name": "Clover Pin",
+    "stars": 340
   },
   {
     "id": "6001538689543439169",
-    "name": "Cookie Heart"
+    "name": "Cookie Heart",
+    "stars": 340
   },
   {
     "id": "5841336413697606412",
-    "name": "Crystal Ball"
+    "name": "Crystal Ball",
+    "stars": 320
   },
   {
     "id": "5868561433997870501",
-    "name": "Cupid Charm"
+    "name": "Cupid Charm",
+    "stars": 160
   },
   {
     "id": "5782988952268964995",
-    "name": "Desk Calendar"
+    "name": "Desk Calendar",
+    "stars": 200
   },
   {
     "id": "5868503709637411929",
-    "name": "Diamond Ring"
+    "name": "Diamond Ring",
+    "stars": 240
   },
   {
     "id": "5915521180483191380",
-    "name": "Durov’s Cap"
+    "name": "Durov’s Cap",
+    "stars": 10000
   },
   {
     "id": "5773668482394620318",
-    "name": "Easter Egg"
+    "name": "Easter Egg",
+    "stars": 125
   },
   {
     "id": "5846192273657692751",
-    "name": "Electric Skull"
+    "name": "Electric Skull",
+    "stars": 210
   },
   {
     "id": "5821205665758053411",
-    "name": "Eternal Candle"
+    "name": "Eternal Candle",
+    "stars": 310
   },
   {
     "id": "5882125812596999035",
-    "name": "Eternal Rose"
+    "name": "Eternal Rose",
+    "stars": 1000
   },
   {
     "id": "5825480571261813595",
-    "name": "Evil Eye"
+    "name": "Evil Eye",
+    "stars": 125
   },
   {
     "id": "6003456431095808759",
-    "name": "Faith Amulet"
+    "name": "Faith Amulet",
+    "stars": 290
   },
   {
     "id": "5837063436634161765",
-    "name": "Flying Broom"
+    "name": "Flying Broom",
+    "stars": 350
   },
   {
     "id": "5895603153683874485",
-    "name": "Fresh Socks"
+    "name": "Fresh Socks",
+    "stars": 350
   },
   {
     "id": "5859442703032386168",
-    "name": "Gem Signet"
+    "name": "Gem Signet",
+    "stars": 330
   },
   {
     "id": "5933531623327795414",
-    "name": "Genie Lamp"
+    "name": "Genie Lamp",
+    "stars": 340
   },
   {
     "id": "5983484377902875708",
-    "name": "Ginger Cookie"
+    "name": "Ginger Cookie",
+    "stars": 130
   },
   {
     "id": "5915733223018594841",
-    "name": "Hanging Star"
+    "name": "Hanging Star",
+    "stars": 125
   },
   {
     "id": "6006064678835323371",
-    "name": "Happy Brownie"
+    "name": "Happy Brownie",
+    "stars": 260
   },
   {
     "id": "5868455043362980631",
-    "name": "Heart Locket"
+    "name": "Heart Locket",
+    "stars": 15000
   },
   {
     "id": "5895328365971244193",
-    "name": "Heroic Helmet"
+    "name": "Heroic Helmet",
+    "stars": 230
   },
   {
     "id": "5825801628657124140",
-    "name": "Hex Pot"
+    "name": "Hex Pot",
+    "stars": 125
   },
   {
     "id": "6003735372041814769",
-    "name": "Holiday Drink"
+    "name": "Holiday Drink",
+    "stars": 390
   },
   {
     "id": "5783075783622787539",
-    "name": "Homemade Cake"
+    "name": "Homemade Cake",
+    "stars": 190
   },
   {
     "id": "5825895989088617224",
-    "name": "Hypno Lollipop"
+    "name": "Hypno Lollipop",
+    "stars": 190
   },
   {
     "id": "5900177027566142759",
-    "name": "Ice Cream"
+    "name": "Ice Cream",
+    "stars": 290
   },
   {
     "id": "5870972044522291836",
-    "name": "Input Key"
+    "name": "Input Key",
+    "stars": 360
   },
   {
     "id": "6005564615793050414",
-    "name": "Instant Ramen"
+    "name": "Instant Ramen",
+    "stars": 340
   },
   {
     "id": "5843762284240831056",
-    "name": "Ion Gem"
+    "name": "Ion Gem",
+    "stars": 260
   },
   {
     "id": "5933937398953018107",
-    "name": "Ionic Dryer"
+    "name": "Ionic Dryer",
+    "stars": 125
   },
   {
     "id": "6005659564635063386",
-    "name": "Jack-in-the-Box"
+    "name": "Jack-in-the-Box",
+    "stars": 125
   },
   {
     "id": "5915502858152706668",
-    "name": "Jelly Bunny"
+    "name": "Jelly Bunny",
+    "stars": 125
   },
   {
     "id": "5933590374185435592",
-    "name": "Jester Hat"
+    "name": "Jester Hat",
+    "stars": 370
   },
   {
     "id": "6001473264306619020",
-    "name": "Jingle Bells"
+    "name": "Jingle Bells",
+    "stars": 250
   },
   {
     "id": "6005880141270483700",
-    "name": "Jolly Chimp"
+    "name": "Jolly Chimp",
+    "stars": 125
   },
   {
     "id": "5870862540036113469",
-    "name": "Joyful Bundle"
+    "name": "Joyful Bundle",
+    "stars": 190
   },
   {
     "id": "5839094187366024301",
-    "name": "Khabib’s Papakha"
+    "name": "Khabib’s Papakha",
+    "stars": 260
   },
   {
     "id": "5845776576658015084",
-    "name": "Kissed Frog"
+    "name": "Kissed Frog",
+    "stars": 190
   },
   {
     "id": "5897581235231785485",
-    "name": "Light Sword"
+    "name": "Light Sword",
+    "stars": 350
   },
   {
     "id": "5170594532177215681",
-    "name": "Lol Pop"
+    "name": "Lol Pop",
+    "stars": 210
   },
   {
     "id": "5868659926187901653",
-    "name": "Loot Bag"
+    "name": "Loot Bag",
+    "stars": 280
   },
   {
     "id": "5915550639663874519",
-    "name": "Love Candle"
+    "name": "Love Candle",
+    "stars": 340
   },
   {
     "id": "5868348541058942091",
-    "name": "Love Potion"
+    "name": "Love Potion",
+    "stars": 260
   },
   {
     "id": "6014675319464657779",
-    "name": "Low Rider"
+    "name": "Low Rider",
+    "stars": 140
   },
   {
     "id": "6028426950047957932",
-    "name": "Lunar Snake"
+    "name": "Lunar Snake",
+    "stars": 270
   },
   {
     "id": "5871002671934079382",
-    "name": "Lush Bouquet"
+    "name": "Lush Bouquet",
+    "stars": 370
   },
   {
     "id": "5841632504448025405",
-    "name": "Mad Pumpkin"
+    "name": "Mad Pumpkin",
+    "stars": 250
   },
   {
     "id": "5846226946928673709",
-    "name": "Magic Potion"
+    "name": "Magic Potion",
+    "stars": 140
   },
   {
     "id": "5895518353849582541",
-    "name": "Mighty Arm"
+    "name": "Mighty Arm",
+    "stars": 210
   },
   {
     "id": "5879737836550226478",
-    "name": "Mini Oscar"
+    "name": "Mini Oscar",
+    "stars": 280
   },
   {
     "id": "5963238670868677492",
-    "name": "Money Pot"
+    "name": "Money Pot",
+    "stars": 125
   },
   {
     "id": "5998981470310368313",
-    "name": "Moon Pendant"
+    "name": "Moon Pendant",
+    "stars": 380
   },
   {
     "id": "5935877878062253519",
-    "name": "Mousse Cake"
+    "name": "Mousse Cake",
+    "stars": 340
   },
   {
     "id": "5870720080265871962",
-    "name": "Nail Bracelet"
+    "name": "Nail Bracelet",
+    "stars": 220
   },
   {
     "id": "5933793770951673155",
-    "name": "Neko Helmet"
+    "name": "Neko Helmet",
+    "stars": 200
   },
   {
     "id": "6003643167683903930",
-    "name": "Party Sparkler"
+    "name": "Party Sparkler",
+    "stars": 250
   },
   {
     "id": "5913517067138499193",
-    "name": "Perfume Bottle"
+    "name": "Perfume Bottle",
+    "stars": 5000
   },
   {
     "id": "6023917088358269866",
-    "name": "Pet Snake"
+    "name": "Pet Snake",
+    "stars": 310
   },
   {
     "id": "5936013938331222567",
-    "name": "Plush Pepe"
+    "name": "Plush Pepe",
+    "stars": 25000
   },
   {
     "id": "5933671725160989227",
-    "name": "Precious Peach"
+    "name": "Precious Peach",
+    "stars": 220
   },
   {
     "id": "5933737850477478635",
-    "name": "Pretty Posy"
+    "name": "Pretty Posy",
+    "stars": 125
   },
   {
     "id": "5856973938650776169",
-    "name": "Record Player"
+    "name": "Record Player",
+    "stars": 340
   },
   {
     "id": "5870784783948186838",
-    "name": "Restless Jar"
+    "name": "Restless Jar",
+    "stars": 380
   },
   {
     "id": "5167939598143193218",
-    "name": "Sakura Flower"
+    "name": "Sakura Flower",
+    "stars": 130
   },
   {
     "id": "5983471780763796287",
-    "name": "Santa Hat"
+    "name": "Santa Hat",
+    "stars": 125
   },
   {
     "id": "5837059369300132790",
-    "name": "Scared Cat"
+    "name": "Scared Cat",
+    "stars": 250
   },
   {
     "id": "5841689550203650524",
-    "name": "Sharp Tongue"
+    "name": "Sharp Tongue",
+    "stars": 390
   },
   {
     "id": "5936085638515261992",
-    "name": "Signet Ring"
+    "name": "Signet Ring",
+    "stars": 170
   },
   {
     "id": "5839038009193792264",
-    "name": "Skull Flower"
+    "name": "Skull Flower",
+    "stars": 240
   },
   {
     "id": "5870947077877400011",
-    "name": "Sky Stilettos"
+    "name": "Sky Stilettos",
+    "stars": 160
   },
   {
     "id": "5981026247860290310",
-    "name": "Sleigh Bell"
+    "name": "Sleigh Bell",
+    "stars": 350
   },
   {
     "id": "6023679164349940429",
-    "name": "Snake Box"
+    "name": "Snake Box",
+    "stars": 140
   },
   {
     "id": "6012435906336654262",
-    "name": "Snoop Cigar"
+    "name": "Snoop Cigar",
+    "stars": 220
   },
   {
     "id": "6014591077976114307",
-    "name": "Snoop Dogg"
+    "name": "Snoop Dogg",
+    "stars": 320
   },
   {
     "id": "5981132629905245483",
-    "name": "Snow Globe"
+    "name": "Snow Globe",
+    "stars": 330
   },
   {
     "id": "5980789805615678057",
-    "name": "Snow Mittens"
+    "name": "Snow Mittens",
+    "stars": 270
   },
   {
     "id": "5913442287462908725",
-    "name": "Spiced Wine"
+    "name": "Spiced Wine",
+    "stars": 300
   },
   {
     "id": "5773725897517433693",
-    "name": "Spring Basket"
+    "name": "Spring Basket",
+    "stars": 330
   },
   {
     "id": "5821261908354794038",
-    "name": "Spy Agaric"
+    "name": "Spy Agaric",
+    "stars": 125
   },
   {
     "id": "5936017773737018241",
-    "name": "Star Notepad"
+    "name": "Star Notepad",
+    "stars": 360
   },
   {
     "id": "6042113507581755979",
-    "name": "Stellar Rocket"
+    "name": "Stellar Rocket",
+    "stars": 390
   },
   {
     "id": "6012607142387778152",
-    "name": "Swag Bag"
+    "name": "Swag Bag",
+    "stars": 170
   },
   {
     "id": "5936043693864651359",
-    "name": "Swiss Watch"
+    "name": "Swiss Watch",
+    "stars": 140
   },
   {
     "id": "6023752243218481939",
-    "name": "Tama Gadget"
+    "name": "Tama Gadget",
+    "stars": 340
   },
   {
     "id": "5897593557492957738",
-    "name": "Top Hat"
+    "name": "Top Hat",
+    "stars": 125
   },
   {
     "id": "5868220813026526561",
-    "name": "Toy Bear"
+    "name": "Toy Bear",
+    "stars": 1500
   },
   {
     "id": "5841391256135008713",
-    "name": "Trapped Heart"
+    "name": "Trapped Heart",
+    "stars": 180
   },
   {
     "id": "5882260270843168924",
-    "name": "UFC Strike"
+    "name": "UFC Strike",
+    "stars": 190
   },
   {
     "id": "5868595669182186720",
-    "name": "Valentine Box"
+    "name": "Valentine Box",
+    "stars": 250
   },
   {
     "id": "5857140566201991735",
-    "name": "Vintage Cigar"
+    "name": "Vintage Cigar",
+    "stars": 125
   },
   {
     "id": "5836780359634649414",
-    "name": "Voodoo Doll"
+    "name": "Voodoo Doll",
+    "stars": 340
   },
   {
     "id": "6014697240977737490",
-    "name": "Westside Sign"
+    "name": "Westside Sign",
+    "stars": 125
   },
   {
     "id": "5933543975653737112",
-    "name": "Whip Cupcake"
+    "name": "Whip Cupcake",
+    "stars": 125
   },
   {
     "id": "5983259145522906006",
-    "name": "Winter Wreath"
+    "name": "Winter Wreath",
+    "stars": 125
   },
   {
     "id": "5821384757304362229",
-    "name": "Witch Hat"
+    "name": "Witch Hat",
+    "stars": 240
   },
   {
     "id": "6003767644426076664",
-    "name": "Xmas Stocking"
+    "name": "Xmas Stocking",
+    "stars": 390
   },
   {
     "id": "5886387158889005864",
-    "name": "Timeless Book"
+    "name": "Timeless Book",
+    "stars": 290
   },
   {
     "id": "5898012527257715797",
-    "name": "Vice Cream"
+    "name": "Vice Cream",
+    "stars": 320
   },
   {
     "id": "5830340739074097859",
-    "name": "Victory Medal"
+    "name": "Victory Medal",
+    "stars": 240
   },
   {
     "id": "5832644211639321671",
-    "name": "Pool Float"
+    "name": "Pool Float",
+    "stars": 125
   },
   {
     "id": "5832497899283415733",
-    "name": "Surge Board"
+    "name": "Surge Board",
+    "stars": 380
   },
   {
     "id": "5999277561060787166",
-    "name": "Chill Flame"
+    "name": "Chill Flame",
+    "stars": 310
   },
   {
     "id": "5886756255493523118",
-    "name": "Mood Pack"
+    "name": "Mood Pack",
+    "stars": 180
   },
   {
     "id": "5999116401002939514",
-    "name": "Rare Bird"
+    "name": "Rare Bird",
+    "stars": 290
   },
   {
     "id": "5834651202612102354",
-    "name": "Durov’s Glasses"
+    "name": "Durov’s Glasses",
+    "stars": 125
   },
   {
     "id": "5999298447486747746",
-    "name": "Liberty Figure"
+    "name": "Liberty Figure",
+    "stars": 160
   },
   {
     "id": "5882129648002794519",
-    "name": "Triple Meow"
+    "name": "Triple Meow",
+    "stars": 340
   },
   {
     "id": "6050827940390765935",
-    "name": "Algorithm Cup"
+    "name": "Algorithm Cup",
+    "stars": 300
   },
   {
     "id": "6046499901846586791",
-    "name": "Intelligence Cup"
+    "name": "Intelligence Cup",
+    "stars": 260
   },
   {
     "id": "5913351908466098791",
-    "name": "White Gilded"
+    "name": "White Gilded",
+    "stars": 260
   },
   {
     "id": "5872744075014177223",
-    "name": "The Creation"
+    "name": "The Creation",
+    "stars": 180
   },
   {
     "id": "5832279504491381684",
-    "name": "Digital Rain"
+    "name": "Digital Rain",
+    "stars": 240
   },
   {
     "id": "5775966332847654507",
-    "name": "Ghostface"
+    "name": "Ghostface",
+    "stars": 220
   },
   {
     "id": "5956308547863052791",
-    "name": "Trojan Horse"
+    "name": "Trojan Horse",
+    "stars": 500,
+    "unupgraded": true
   },
   {
     "id": "5818708013426410448",
-    "name": "Telegram Pin"
+    "name": "Telegram Pin",
+    "stars": 500,
+    "unupgraded": true
   },
   {
     "id": "5776227780391864916",
-    "name": "Coffin"
+    "name": "Coffin",
+    "stars": 5000,
+    "unupgraded": true
   },
   {
     "id": "5775955135867913556",
-    "name": "Grave"
+    "name": "Grave",
+    "stars": 15000,
+    "unupgraded": true
   },
   {
     "id": "6003477390536213997",
-    "name": "Durov's Statuette"
+    "name": "Durov's Statuette",
+    "stars": 41000,
+    "unupgraded": true
   },
   {
     "id": "6001425315291727333",
-    "name": "T-shirt"
+    "name": "T-shirt",
+    "stars": 10000,
+    "unupgraded": true
   },
   {
     "id": "6001229799790478558",
-    "name": "Sneakers"
+    "name": "Sneakers",
+    "stars": 10000,
+    "unupgraded": true
   },
   {
     "id": "5884080014126745057",
-    "name": "Case"
+    "name": "Case",
+    "stars": 5000,
+    "unupgraded": true
   },
   {
     "id": "5834918435477259676",
-    "name": "Sand Castle"
+    "name": "Sand Castle",
+    "stars": 500,
+    "unupgraded": true
   },
   {
     "id": "5832371318007268701",
-    "name": "Coconut Drink"
+    "name": "Coconut Drink",
+    "stars": 150,
+    "unupgraded": true
   },
   {
     "id": "5897607679345427347",
-    "name": "Cream IceCream"
+    "name": "Cream IceCream",
+    "stars": 150,
+    "unupgraded": true
   },
   {
     "id": "5832325860073407546",
-    "name": "Bird Mark"
+    "name": "Bird Mark",
+    "stars": 150,
+    "unupgraded": true
   },
   {
     "id": "5830323722413671504",
-    "name": "Red Star"
+    "name": "Red Star",
+    "stars": 100,
+    "unupgraded": true
   },
   {
     "id": "5807641025165919973",
-    "name": "1 May"
+    "name": "1 May",
+    "stars": 100,
+    "unupgraded": true
   },
   {
     "id": "5773791997064119815",
-    "name": "Easter Cake"
+    "name": "Easter Cake",
+    "stars": 75,
+    "unupgraded": true
   },
   {
     "id": "5933770397739647689",
-    "name": "Eight Roses"
+    "name": "Eight Roses",
+    "stars": 200,
+    "unupgraded": true
   },
   {
     "id": "5170145012310081615",
-    "name": "Сердце"
+    "name": "Сердце",
+    "stars": 15,
+    "regular": true
   },
   {
     "id": "5170233102089322756",
-    "name": "Мишка"
+    "name": "Мишка",
+    "stars": 15,
+    "regular": true
   },
   {
     "id": "5170250947678437525",
-    "name": "Подарочная коробка"
+    "name": "Подарочная коробка",
+    "stars": 25,
+    "regular": true
   },
   {
     "id": "5168103777563050263",
-    "name": "Роза"
+    "name": "Роза",
+    "stars": 25,
+    "regular": true
   },
   {
     "id": "5170144170496491616",
-    "name": "Торт"
+    "name": "Торт",
+    "stars": 50,
+    "regular": true
   },
   {
     "id": "5170314324215857265",
-    "name": "Букет"
+    "name": "Букет",
+    "stars": 50,
+    "regular": true
   },
   {
     "id": "5170564780938756245",
-    "name": "Ракета"
+    "name": "Ракета",
+    "stars": 50,
+    "regular": true
   },
   {
     "id": "5168043875654172773",
-    "name": "Кубок"
+    "name": "Кубок",
+    "stars": 100,
+    "regular": true
   },
   {
     "id": "5170690322832818290",
-    "name": "Кольцо"
+    "name": "Кольцо",
+    "stars": 100,
+    "regular": true
   },
   {
     "id": "5170521118301225164",
-    "name": "Бриллиант"
+    "name": "Бриллиант",
+    "stars": 100,
+    "regular": true
   },
   {
     "id": "6028601630662853006",
-    "name": "Шампанское"
+    "name": "Шампанское",
+    "stars": 50,
+    "regular": true
+  },
+  {
+    "name": "Мишка с мячом",
+    "id": "5974210632977745012",
+    "stars": 50,
+    "regular": true
   }
 ]

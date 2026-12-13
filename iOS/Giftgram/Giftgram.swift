@@ -78,7 +78,7 @@ struct GiftTile: View {
     let gift:Gift
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius:18).fill(Color(hue:Double(Int(gift.id.suffix(3)) ?? 1)/999,saturation:0.45,brightness:0.96).opacity(0.33))
+            RoundedRectangle(cornerRadius:18).fill(gift.isBasic ? Color.clear : Color(hue:Double(Int(gift.id.suffix(3)) ?? 1)/999,saturation:0.45,brightness:0.96).opacity(0.33))
             if let url=Bundle.main.url(forResource:gift.id,withExtension:"webp"),let image=UIImage(contentsOfFile:url.path) {
                 Image(uiImage:image).resizable().scaledToFit().padding(10)
             } else {Motion(gift.id).padding(10)}

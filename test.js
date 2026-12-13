@@ -13,8 +13,11 @@ import {setTimeout as wait} from 'node:timers/promises'
 
 test('gift assets',()=>{
  const list=JSON.parse(readFileSync('public/catalog.json'))
- assert.equal(new Set(list.map(x=>x.id)).size,151)
+ assert.equal(new Set(list.map(x=>x.id)).size,152)
+ assert.equal(list.filter(g=>g.regular).length,12)
+ assert.equal(list.filter(g=>g.unupgraded).length,16)
  for(const g of list){
+  assert.ok(Number.isSafeInteger(g.stars) && g.stars>0 && (!g.regular || g.stars<=100))
   assert.ok(JSON.parse(gunzipSync(readFileSync('public/tgs/'+g.id+'.tgs'))).layers.length)
   assert.equal(readFileSync('public/webp/'+g.id+'.webp').toString('ascii',8,12),'WEBP')
  }
@@ -77,12 +80,13 @@ test('profiles, files, rooms, reactions, wallet, owner transfer and private call
  const grant={nonce:randomUUID(),amount:500,to:2}
  await Promise.all([post(a,'grant',grant),post(a,'grant',grant)])
  assert.equal((await get(b)).stars,500)
- const gift=JSON.parse(readFileSync('public/catalog.json'))[0].id
+ const {id:gift,stars:price}=JSON.parse(readFileSync('public/catalog.json')).find(g=>g.name==='Мишка')
+ assert.equal(price,15)
  assert.equal((await post(c,'buy',{gift,to:3,price:0})).status,409)
  assert.equal((await get(c)).inventory.length,0)
  await post(b,'buy',{gift,to:2,price:1})
  const item=(await get(b)).inventory[0]
- assert.equal((await get(b)).stars,500-(Number(gift.slice(-3))%35*10+50))
+ assert.equal((await get(b)).stars,500-price)
  assert.equal((await post(c,'chain',item)).status,403)
  assert.equal((await post(b,'list',{...item,amount:90})).status,200)
  const lot=(await get(c)).market[0]
@@ -93,7 +97,7 @@ test('profiles, files, rooms, reactions, wallet, owner transfer and private call
  assert.deepEqual(buys.map(x=>x.status).sort(),[200,409])
  assert.equal((await get(c)).stars,10)
  assert.equal((await get(b)).inventory.length,0)
- assert.equal((await get(b)).stars,590-(Number(gift.slice(-3))%35*10+50))
+ assert.equal((await get(b)).stars,590-price)
  const bought=(await get(c)).inventory[0]
  await post(c,'chain',bought)
  const locked=(await get(c)).inventory[0]

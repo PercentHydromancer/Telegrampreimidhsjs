@@ -4,7 +4,11 @@ import SwiftUI
 struct Gift: Codable, Identifiable, Hashable {
     let id: String
     let name: String
-    var price: Int { (Int(id.suffix(3)) ?? 1) % 35 * 10 + 50 }
+    let stars: Int?
+    let regular: Bool?
+    let unupgraded: Bool?
+    var isBasic: Bool { regular == true || unupgraded == true }
+    var price: Int { stars ?? ((Int(id.suffix(3)) ?? 1) % 35 * 10 + 50) }
 }
 struct CopyItem: Codable, Identifiable {
     let id: String
@@ -121,8 +125,11 @@ enum AppError: LocalizedError {
         let url = Bundle.main.url(forResource: "catalog", withExtension: "json")
         let data = url.flatMap { try? Data(contentsOf: $0) } ?? Data()
         let all = (try? JSONDecoder().decode([Gift].self, from: data)) ?? []
-        let first = ["Plush Pepe","Durov’s Cap","Heart Locket","Astral Shard","Jelly Bunny","Loot Bag","Precious Peach","Neko Helmet","Eternal Rose"]
-        gifts = first.compactMap { name in all.first { $0.name == name } } + all.filter { !first.contains($0.name) }
+        let priority = ["Мишка","Сердце","Роза","Подарочная коробка"]
+        gifts = all.sorted { a,b in
+            if a.price != b.price { return a.price < b.price }
+            return (priority.firstIndex(of:a.name) ?? 4) < (priority.firstIndex(of:b.name) ?? 4)
+        }
         let file = Store.documents.appendingPathComponent("profile.json")
         if let bytes = try? Data(contentsOf: file), let old = try? JSONDecoder().decode(LocalState.self, from: bytes) {
             state = old

@@ -313,31 +313,7 @@ function render(reset = false) {
       'Giftgram · На этом устройстве' + (!state.hide ? ' · Демо' : ''),
     )
   } else if (tab === 3) {
-    html =
-      hero(me, true) +
-      (me.bio ? group('<div class="bio">' + esc(me.bio) + '</div>') : '') +
-      shelf() +
-      group(
-        line('profile', 'Изменить профиль', 'user-filled', '#278aff') +
-          line('chat:0', 'Избранное', 'saved-messages-filled'),
-      ) +
-      group(
-        line('market', 'Магазин подарков', 'gift-filled', '#fc4165') +
-          line('collection', 'Подарки и блокчейн', 'folder-filled', '#9158eb') +
-          line('stickers', 'Стикеры', 'smile-filled', '#fc9538'),
-      ) +
-      group(
-        line(
-          'demo',
-          'Демочаты',
-          'message-read',
-          '#31bb60',
-          '<small>' + (state.hide ? 'Выкл.' : 'Вкл.') + '</small>',
-        ) + line('theme', 'Фон чата', 'camera', '#4879ff'),
-      ) +
-      note(
-        'Giftgram · Локальная версия. Сообщения и файлы остаются в этом браузере. Подарки и блокчейн виртуальные.',
-      )
+    html = settings()
   } else if (tab === 0)
     html =
       headerBar(
@@ -392,7 +368,9 @@ const observer = new IntersectionObserver((entries) =>
         container: el,
         renderer: 'canvas',
         loop: false,
-        autoplay: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+        autoplay:
+          !state.still &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches,
         animationData,
       })
       el.style.backgroundImage = 'none'
@@ -414,20 +392,42 @@ sheet.onclose = () => {
   sheet.innerHTML = ''
   animate(sheet)
 }
-const featured = [
-  'Plush Pepe',
-  'Durov’s Cap',
-  'Heart Locket',
-  'Toy Bear',
-  'Eternal Rose',
-  'Diamond Ring',
-  'Crystal Ball',
-  'Astral Shard',
-  'Bunny Muffin',
-  'Electric Skull',
-  'Berry Box',
-  'Cookie Heart',
+const stars = (n) => '⭐ ' + n.toLocaleString('ru-RU')
+let balance = 0,
+  spending = false
+const first = [
+  'Мишка',
+  'Сердце',
+  'Роза',
+  'Подарочная коробка',
+  'Букет',
+  'Торт',
+  'Ракета',
+  'Шампанское',
+  'Кубок',
+  'Кольцо',
+  'Бриллиант',
 ]
+function account() {
+  modal(
+    'Мои звёзды',
+    '<div class="profile">' +
+      motion('telegram/tgs/stars/StarReaction') +
+      '<h2>' +
+      stars(balance) +
+      '</h2>Звёзды Giftgram</div>' +
+      note(
+        'Виртуальные звёзды выдаёт владелец проекта. Для начисления передайте ему код этого браузера.',
+      ) +
+      group(
+        '<input readonly class="code" aria-label="Код браузера" value="' +
+          localChat.code +
+          '">',
+      ) +
+      btn('copyCode', 'Скопировать код', 'primary') +
+      btn('restore', 'Вернуться в магазин', 'returnShop'),
+  )
+}
 const tones = [
   '#cd97ef,#7753ba',
   '#86b7eb,#44529c',
@@ -439,14 +439,11 @@ const tones = [
 const tone = (n) =>
   '--tone:radial-gradient(ellipse at 50% 32%,' + tones[n % tones.length] + ')'
 const giftBy = (id) => catalog.find((g) => g.id === id)
-const ranked = () => [
-  ...new Set([
-    ...featured
-      .map((name) => catalog.find((g) => g.name === name))
-      .filter(Boolean),
-    ...catalog,
-  ]),
-]
+const ranked = () =>
+  [...catalog].sort(
+    (a, b) =>
+      a.stars - b.stars || first.indexOf(a.name) - first.indexOf(b.name),
+  )
 state.favorites ??= []
 state.reactions ??= {}
 let filter = 'Все',
@@ -456,33 +453,61 @@ let filter = 'Все',
   focusMessage,
   quote = ''
 function tile(g) {
+  const pos = catalog.indexOf(g)
   return btn(
     'gift:' + g.id,
     '<span class="art" style="' +
-      tone(ranked().indexOf(g)) +
-      '"><img loading="lazy" alt="" src="webp/' +
+      tone(pos) +
+      '"><img loading="lazy" alt="' +
+      esc(g.name) +
+      '" src="webp/' +
       g.id +
       '.webp"><span>' +
-      esc(g.name) +
+      stars(g.stars) +
       '</span>' +
       (state.favorites.includes(g.id) ? '<b>♥</b>' : '') +
       '</span>',
-    'tile',
-    g.name,
+    g.regular || g.unupgraded ? 'tile regular' : 'tile',
+    g.name + ' · ' + stars(g.stars),
   )
 }
 function gallery() {
-  const options = ['Все', 'Популярные', 'Избранные', 'А — Я']
+  const options = [
+    'Все',
+    'Обычные',
+    'Без улучшения',
+    'Коллекционные',
+    'Избранные',
+    '⭐ 15',
+    '⭐ 25',
+    '⭐ 50',
+    '⭐ 100',
+    'А — Я',
+  ]
   $('#filters').innerHTML = options
     .map((x) => btn('filter:' + x, x, x === filter ? 'selected' : ''))
     .join('')
   let gifts = ranked()
-  if (filter === 'Популярные') gifts = gifts.slice(0, 12)
+  if (filter === 'Обычные') gifts = gifts.filter((g) => g.regular)
+  if (filter === 'Без улучшения')
+    gifts = gifts.filter((g) => g.unupgraded || g.regular)
+  if (filter === 'Коллекционные')
+    gifts = gifts.filter((g) => !g.regular && !g.unupgraded)
+  if (filter.startsWith('⭐'))
+    gifts = gifts.filter((g) => stars(g.stars) === filter)
   if (filter === 'Избранные')
     gifts = gifts.filter((g) => state.favorites.includes(g.id))
   if (filter === 'А — Я') gifts.sort((a, b) => a.name.localeCompare(b.name))
   gifts = gifts.filter((g) =>
-    g.name.toLowerCase().includes(query.trim().toLowerCase()),
+    (
+      g.name +
+      ' ' +
+      g.stars +
+      (g.name === 'Мишка' ? ' мишки медведь teddy bear' : '') +
+      (g.name === 'Роза' ? ' розы rose' : '')
+    )
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
   )
   $('#results').innerHTML = gifts.length
     ? '<div class="grid shop">' + gifts.map(tile).join('') + '</div>'
@@ -506,6 +531,13 @@ function market(restore = false) {
       '<input placeholder="Поиск подарков" value="' +
       esc(query) +
       '"></label><div id="filters"></div></div><div id="results"></div></div>',
+  )
+  $('dialog header strong').textContent = 'Подарки'
+  $('dialog header span').outerHTML = btn(
+    'account',
+    stars(balance),
+    'balance',
+    'Мои звёзды',
   )
   gallery()
   $('.store input').oninput = (e) => {
@@ -549,9 +581,9 @@ function giftDetail(id) {
   if ($('.store')) marketY = sheet.scrollTop
   modal(
     '',
-    `<div class="showcase" style="${tone(ranked().indexOf(g))}">
+    `<div class="showcase ${g.regular || g.unupgraded ? 'standard' : ''}" style="${tone(catalog.indexOf(g))}">
  ${btn('restore', '‹', 'glass circle back', 'К подаркам')}${favoriteButton(id)}
- ${motion('tgs/' + id)}<h2>${esc(g.name)}</h2><p>Коллекционный подарок</p></div>` +
+ ${motion('tgs/' + id)}<h2>${esc(g.name)}</h2><p>${g.regular ? 'Обычный' : g.unupgraded ? 'Неулучшенный' : 'Коллекционный'} подарок</p></div>` +
       group(
         '<div class="fact"><small>Получатель</small>' +
           btn(
@@ -559,12 +591,23 @@ function giftDetail(id) {
             recipient === null ? 'Выбрать ›' : esc(byId(recipient).name) + ' ›',
             'blue',
           ) +
-          '</div><div class="fact"><small>Коллекция</small>' +
-          esc(g.name) +
+          '</div><div class="fact"><small>Цена</small>' +
+          stars(g.stars) +
+          '</div><div class="fact"><small>Баланс Giftgram</small>' +
+          btn('account', stars(balance) + ' ›', 'blue') +
           '</div>',
       ) +
-      btn('choose:' + id, 'Отправить подарок', 'primary') +
-      note('Виртуальный подарок · Только на этом устройстве'),
+      (recipient === null
+        ? btn('select:' + id, 'Выбрать получателя', 'primary')
+        : balance >= g.stars
+          ? btn('buy:' + id, 'Подарить за ' + stars(g.stars), 'primary')
+          : btn(
+              'account',
+              'Не хватает ' + stars(g.stars - balance),
+              'primary',
+            )) +
+      btn('choose:' + id, 'Отправить в демочат бесплатно', 'returnShop') +
+      note('Демоподарки не списывают звёзды и не имеют денежной ценности.'),
   )
 }
 function hero(c, own) {
@@ -685,15 +728,19 @@ function bubble(m) {
     else if (giftBy(m.gift)) {
       const g = giftBy(m.gift)
       return (
-        '<div class="parcel" data-gift="' +
+        '<div class="parcel ' +
+        (g.regular || g.unupgraded ? 'standard' : '') +
+        '" data-gift="' +
         g.id +
         '" style="' +
-        tone(ranked().indexOf(g)) +
+        tone(catalog.indexOf(g)) +
         '">' +
         motion('tgs/' + g.id) +
         '<h3>' +
         esc(g.name) +
-        '</h3><span>Подарок · ' +
+        '</h3><span>' +
+        (m.cost ? stars(m.cost) : 'Демоподарок') +
+        ' · ' +
         timeOf(m.created) +
         '</span>' +
         btn('gift:' + g.id, 'Посмотреть') +
@@ -761,7 +808,7 @@ function sample(c) {
     image: c.id !== 2 ? c.image : null,
     time: c.time,
   })
-  return '<span class="date">Демочат</span>' + messages.map(bubble).join('')
+  return '<span class="date">Сегодня</span>' + messages.map(bubble).join('')
 }
 function stopRecording(discard = true) {
   if (!rec) return
@@ -856,6 +903,7 @@ async function send(data) {
   if (quote && data.body) form.set('quote', quote)
   for (let k in data) form.set(k, data[k])
   let msg = await localChat.api('send', form)
+  if (msg.cost) balance -= msg.cost
   byId(id).last = msg
   render()
   if (id !== peer) return
@@ -923,18 +971,24 @@ function upload(accept, callback) {
   input.click()
 }
 const papers = [
-  ['Классика', '#d9e3a8,#95c8a9 45%,#bedfa7 65%,#f2dfac'],
+  ['Классика', '#e0e9f5,#c1d5e9 55%,#dce6f2'],
   ['Сирень', '#b89bea,#a2d4ef,#ffb4c9'],
   ['Закат', '#ffce97,#eb9498,#ae87da'],
   ['Лагуна', '#b2e8de,#7abce7,#789ddb'],
   ['Мята', '#e1efc9,#78d6b7,#56aba9'],
+  ['Зелёный', '#dbedb6,#a4d7b7,#dcedaf'],
+  ['Белый', '#f3f4f6,#f3f4f6'],
   ['Ночь', '#26375c,#54467d,#213553'],
 ]
 function applyPaper() {
-  main.style.background =
+  main.style.background = wallpaper()
+}
+function wallpaper() {
+  return (
     'linear-gradient(125deg,' +
     papers[state.paper ?? Number(!!state.dusk)][1] +
     ')'
+  )
 }
 function paperPicker() {
   modal(
@@ -983,7 +1037,44 @@ function setQuote(t) {
         '</div>',
     )
 }
+let pressTimer, tap
+function cancelPress() {
+  clearTimeout(pressTimer)
+}
+for (const event of [
+  'pointerup',
+  'pointercancel',
+  'pointermove',
+  'pointerleave',
+])
+  main.addEventListener(event, cancelPress)
+main.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.bubble')
+  if (!el || e.target.closest('audio,video,a,.sticker')) return
+  cancelPress()
+  pressTimer = setTimeout(() => messageActions(e), 440)
+})
 main.addEventListener('click', (e) => {
+  const el = e.target.closest('.bubble')
+  if (!el || e.target.closest('audio,video,a,.sticker')) return
+  if (e.target.closest('.reaction')) return messageActions(e)
+  if (tap?.el === el && performance.now() - tap.time < 340) {
+    focusMessage = el
+    react('❤️')
+    tap = null
+  } else tap = { el, time: performance.now() }
+})
+main.addEventListener('contextmenu', (e) => {
+  if (
+    e.target.closest('.bubble') &&
+    !e.target.closest('audio,video,a,.sticker')
+  ) {
+    e.preventDefault()
+    cancelPress()
+    messageActions(e)
+  }
+})
+function messageActions(e) {
   const el = e.target.closest('.bubble')
   if (!el || e.target.closest('audio,video,a,.sticker')) return
   focusMessage = el
@@ -996,25 +1087,163 @@ main.addEventListener('click', (e) => {
       '</div>' +
       group(line('answer', 'Ответить', 'reply')),
   )
-})
+}
+const accents = [
+  '#007aff',
+  '#0098c7',
+  '#34af74',
+  '#904ae2',
+  '#e64683',
+  '#ef7721',
+]
+let draftPhoto = ''
+function preferences() {
+  const root = document.documentElement
+  root.style.setProperty('--blue', accents[state.accent || 0])
+  root.style.setProperty('--textSize', (state.textSize || 17) + 'px')
+  document.body.classList.toggle('plain', !!state.noPattern)
+  document.body.classList.toggle('still', !!state.still)
+  document.body.classList.toggle('private', !!state.hidePreview)
+}
+function toggle(action, title, on) {
+  return btn(
+    action,
+    '<span>' +
+      title +
+      '</span><span class="switch ' +
+      (on ? 'on' : '') +
+      '"></span>',
+    'switchRow',
+    title + (on ? ', включено' : ', выключено'),
+  )
+}
+function settings() {
+  return (
+    headerBar('Настройки', '<span></span>', btn('profile', 'Изм.', 'blue')) +
+    '<div class="profile settingsHead">' +
+    btn('profile', avatar(me), '', 'Редактировать профиль') +
+    '<h2>' +
+    esc(me.name) +
+    '</h2><small>@' +
+    esc(me.login) +
+    '</small>' +
+    (me.bio ? '<p>' + esc(me.bio) + '</p>' : '') +
+    '</div>' +
+    group(
+      line('profile', 'Мой профиль', 'user-filled') +
+        line('chat:0', 'Избранное', 'saved-messages-filled', '#339bf6') +
+        line('market', 'Магазин подарков', 'gift-filled', '#ff375f') +
+        line(
+          'account',
+          'Мои звёзды',
+          'star',
+          '#ff9f0a',
+          '<small>' + stars(balance) + '</small>',
+        ),
+    ) +
+    group(
+      line('privacy', 'Конфиденциальность', 'lock-filled', '#8e8e93') +
+        line('appearance', 'Оформление', 'palette', '#007aff') +
+        line('theme', 'Фон чата', 'camera', '#34c759') +
+        line('stickers', 'Стикеры', 'smile-filled', '#ff9500') +
+        line('folders', 'Папки с чатами', 'folder-filled', '#339bf6'),
+    ) +
+    group(
+      line('collection', 'Подарки и блокчейн', 'gift', '#af52de') +
+        toggle('demo', 'Демочаты', !state.hide),
+    ) +
+    shelf() +
+    note('Giftgram · На этом устройстве')
+  )
+}
+function appearance() {
+  modal(
+    'Оформление',
+    '<div class="paperSample"><div>Привет! Как дела?</div><div>Всё отлично 👍</div></div>' +
+      group(
+        '<div class="sizing"><span>А</span><input type="range" min="14" max="23" value="' +
+          (state.textSize || 17) +
+          '" aria-label="Размер текста"><strong>А</strong></div><div class="swatches">' +
+          accents
+            .map((a, i) =>
+              btn(
+                'accent:' + i,
+                '<span style="background:' +
+                  a +
+                  '">' +
+                  ((state.accent || 0) === i ? '✓' : '') +
+                  '</span>',
+                '',
+                'Цвет ' + (i + 1),
+              ),
+            )
+            .join('') +
+          '</div>',
+      ) +
+      group(
+        line('theme', 'Фон чата', 'camera') +
+          toggle('pattern', 'Узор на фоне', !state.noPattern) +
+          toggle('effects', 'Анимации', !state.still),
+      ),
+  )
+  $('.paperSample').style.background = wallpaper()
+  $('.sizing input').oninput = (e) => {
+    state.textSize = +e.target.value
+    preferences()
+    persist()
+  }
+}
+function privacy() {
+  modal(
+    'Конфиденциальность',
+    group(
+      toggle('preview', 'Показывать текст в списке чатов', !state.hidePreview),
+    ) +
+      note(
+        'Переписка и профиль хранятся в этом браузере. Отправленные сообщения видны только на этом устройстве.',
+      ),
+  )
+}
 function profile() {
+  draftPhoto = me.photo || ''
   modal(
     'Профиль',
-    '<div class="profile">' +
-      btn('portrait', avatar(me), '', 'Фотография') +
+    '<div class="editing"><div class="profile">' +
+      btn('portrait', avatar(me), '', 'Фото') +
       '</div>' +
+      btn('portrait', 'Изменить фотографию', 'changePhoto') +
       group(
-        '<label class="line"><input id="name" maxlength="45" placeholder="Имя" value="' +
-          esc(me.name) +
-          '"></label><label class="line">@<input id="login" maxlength="30" value="' +
-          esc(me.login) +
-          '"></label><label class="line"><input id="bio" maxlength="160" placeholder="О себе" value="' +
-          esc(me.bio) +
-          '"></label>' +
-          line('portrait', 'Изменить фото', 'camera'),
+        '<label><input id="name" aria-label="Имя" maxlength="45" placeholder="Имя" value="' +
+          esc(me.firstName || me.name) +
+          '"></label><label><input id="surname" aria-label="Фамилия" maxlength="45" placeholder="Фамилия" value="' +
+          esc(me.surname) +
+          '"></label>',
       ) +
-      btn('save', 'Готово', 'primary'),
+      group(
+        '<label><textarea rows="2" maxlength="160" id="bio" placeholder="О себе">' +
+          esc(me.bio) +
+          '</textarea></label>',
+      ) +
+      '<p>Расскажите немного о себе.</p>' +
+      group(
+        '<label><span>Имя пользователя</span><input id="login" aria-label="Имя пользователя" maxlength="30" placeholder="@username" value="@' +
+          esc(me.login) +
+          '"></label>',
+      ) +
+      btn('removePhoto', 'Удалить фото', 'removePhoto') +
+      '</div>',
   )
+  $('dialog header').innerHTML =
+    btn('close', 'Отмена', 'blue') +
+    '<strong>Профиль</strong>' +
+    btn('save', 'Готово', 'blue done')
+  $('.removePhoto').hidden = !draftPhoto
+}
+function updatePhoto(photo) {
+  if (!$('.editing')) return
+  draftPhoto = photo
+  $('.editing .profile button').innerHTML = avatar({ ...me, photo })
+  $('.removePhoto').hidden = !photo
 }
 async function action(a) {
   const [op, ...parts] = a.split(':'),
@@ -1165,6 +1394,32 @@ async function action(a) {
     case 'stickers':
       picker(op === 'market')
       break
+    case 'account':
+      if ($('.store')) marketY = sheet.scrollTop
+      account()
+      break
+    case 'copyCode':
+      try {
+        await navigator.clipboard.writeText(localChat.code)
+        $('dialog .primary').textContent = 'Скопировано'
+      } catch {
+        $('.code').select()
+      }
+      break
+    case 'buy': {
+      const g = giftBy(v),
+        dest = recipient
+      if (spending || dest === null || !g || balance < g.stars) return
+      spending = true
+      try {
+        if (dest !== peer || tab !== 2) await openChat(dest)
+        if (peer === dest) await send({ gift: v, cost: g.stars })
+      } finally {
+        spending = false
+        balance = await localChat.balance()
+      }
+      break
+    }
     case 'gift':
       if (!sheet.open) recipient = peer !== null && tab === 2 ? peer : null
       giftDetail(v)
@@ -1232,6 +1487,61 @@ async function action(a) {
     case 'collection':
       location.href = new URL('gifts.html', document.baseURI)
       break
+    case 'removePhoto':
+      updatePhoto('')
+      break
+    case 'privacy':
+      privacy()
+      break
+    case 'preview':
+      state.hidePreview = !state.hidePreview
+      persist()
+      preferences()
+      privacy()
+      break
+    case 'appearance':
+      appearance()
+      break
+    case 'accent':
+      state.accent = +v
+      persist()
+      preferences()
+      appearance()
+      break
+    case 'pattern':
+      state.noPattern = !state.noPattern
+      persist()
+      preferences()
+      appearance()
+      break
+    case 'effects':
+      state.still = !state.still
+      persist()
+      preferences()
+      appearance()
+      break
+    case 'folders':
+      modal(
+        'Папки с чатами',
+        group(
+          [
+            'Все',
+            'Личные',
+            'Группы',
+            'Каналы',
+            ...(state.archive.length ? ['Архив'] : []),
+          ]
+            .map((f) => line('goFolder:' + f, f, 'folder-filled'))
+            .join(''),
+        ),
+      )
+      break
+    case 'goFolder':
+      sheet.close()
+      tab = 2
+      folder = v
+      render(true)
+      break
     case 'profile':
       profile()
       break
@@ -1254,19 +1564,19 @@ async function action(a) {
             320,
             320,
           )
-        me = await localChat.api('profile', {
-          photo: canvas.toDataURL('image/jpeg', 0.9),
-        })
-        if (sheet.open && $('#name'))
-          $('dialog .profile button').innerHTML = avatar(me)
-        render()
+        updatePhoto(canvas.toDataURL('image/jpeg', 0.9))
       })
       break
     case 'save':
+      const firstName = $('#name').value.trim() || me.firstName || me.name,
+        surname = $('#surname').value.trim()
       me = await localChat.api('profile', {
-        name: $('#name').value.trim() || me.name,
-        login: $('#login').value.trim() || me.login,
-        bio: $('#bio').value,
+        photo: draftPhoto,
+        firstName,
+        surname,
+        name: [firstName, surname].filter(Boolean).join(' '),
+        login: $('#login').value.trim().replace(/^@+/, '') || me.login,
+        bio: $('#bio').value.trim(),
       })
       sheet.close()
       render()
@@ -1296,7 +1606,11 @@ document.addEventListener('click', (e) => {
     e.preventDefault()
     action(b.dataset.act).catch((err) => {
       console.error(err)
-      notice('Не удалось выполнить действие')
+      notice(
+        err.message === 'Недостаточно звёзд'
+          ? err.message
+          : 'Не удалось выполнить действие',
+      )
     })
   } else if (e.target.matches('.sticker'))
     players.get(e.target)?.goToAndPlay(0, true)
@@ -1306,13 +1620,15 @@ sheet.onclick = (e) => {
     sheet.close()
 }
 async function init() {
+  preferences()
   me = await localChat.api('guest')
   render()
-  ;[catalog, stickers] = await Promise.all(
-    ['catalog.json', 'ios/stickers.json'].map((url) =>
+  ;[catalog, stickers, balance] = await Promise.all([
+    ...['catalog.json?v=5', 'ios/stickers.json'].map((url) =>
       fetch(url).then((r) => r.json()),
     ),
-  )
+    localChat.balance(),
+  ])
   await Promise.all(
     chats.map(
       async (c) => (c.last = (await localChat.api('chat/' + c.id)).at(-1)),

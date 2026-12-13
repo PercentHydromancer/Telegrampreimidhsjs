@@ -63,7 +63,7 @@ export function walletRoutes(app,db,catalog,io){
           if(uid!==to)record(uid,0,'Выдано '+amount+' ⭐ · @'+receiver.login)
         }else if(action==='buy'){
           check(gifts.has(gift)&&receiver,'Неизвестный подарок или получатель')
-          const price=Number(gift.slice(-3))%35*10+50
+          const price=gifts.get(gift).stars
           const number=q('INSERT INTO collection(id,gift,holder) VALUES(?,?,?)').run(randomUUID(),gift,to).lastInsertRowid
           const label=gifts.get(gift).name+' #'+number
           spend(uid,price,'Покупка · '+label+(uid===to?'':' → @'+receiver.login))

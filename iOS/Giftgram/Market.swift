@@ -15,7 +15,7 @@ struct Market: View {
         }
         if sorting==1 {return filtered.sorted{$0.price < $1.price}}
         if sorting==2 {return filtered.sorted{$0.price > $1.price}}
-        return filtered
+        return filtered.sorted{$0.price < $1.price}
     }
     var lots:[CopyItem] {
         let rows=store.wallet.market.filter { item in
@@ -106,7 +106,7 @@ struct GiftSheet:View {
                 VStack(spacing:16) {
                     Motion(gift.id).frame(width:205,height:205)
                     Text(gift.name).font(.title.bold())
-                    Text("Коллекционный подарок Giftgram").foregroundStyle(.secondary)
+                    Text(gift.isBasic ? "Обычный подарок Giftgram" : "Коллекционный подарок Giftgram").foregroundStyle(.secondary)
                     if store.connected,let me=store.state.identity {
                         Picker("Получатель",selection:$recipient) {
                             Text("Себе").tag(0)
