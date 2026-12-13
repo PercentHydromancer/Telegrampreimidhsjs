@@ -1,3 +1,5 @@
+import {WebSocket} from 'ws'
+import {once} from 'node:events'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -42,6 +44,26 @@ test('accounts, history and attachments',async t=>{
  assert.equal((await (await api('chat/1',c)).json()).length,0)
  assert.equal(await (await api('file/'+sent.id,b)).text(),'test')
  assert.equal((await api('file/'+sent.id,c)).status,404)
+ const [room]=await (await api('rooms',a,{name:'Группа',channel:false,people:[2]})).json()
+ assert.ok(room.id< -1)
+ assert.equal((await api('chat/'+room.id,c)).status,403)
+ assert.equal((await api('send',c,{dest:room.id,body:'test'})).status,400)
+ const postInRoom=await (await api('send',b,{dest:room.id,body:'Привет'})).json()
+ assert.equal((await api('message/'+postInRoom.id,c,{action:'react',value:'🔥'})).status,404)
+ assert.equal((await api('message/'+postInRoom.id,a,{action:'delete'})).status,403)
+ await api('message/'+postInRoom.id,a,{action:'react',value:'🔥'})
+ await api('message/'+postInRoom.id,b,{action:'edit',value:'Привет!'})
+ await api('send',a,{dest:room.id,body:'Ответ',reply:postInRoom.id})
+ const messages=await (await api('chat/'+room.id,a)).json()
+ assert.equal(messages[0].reactions,'🔥 1')
+ assert.equal(messages[1].quote,'Привет!')
+ assert.equal((await api('send',a,{dest:0,body:'Ответ',reply:postInRoom.id})).status,400)
+ await api('message/'+postInRoom.id,b,{action:'delete'})
+ assert.equal((await (await api('chat/'+room.id,a)).json()).length,1)
+ const [channel]=await (await api('rooms',a,{name:'Канал',channel:true,people:[2]})).json()
+ assert.equal((await api('send',b,{dest:channel.id,body:'spam'})).status,400)
+ assert.equal((await api('send',a,{dest:channel.id,body:'Новости'})).status,200)
+ assert.equal((await (await api('chat/'+channel.id,b)).json())[0].body,'Новости')
  const post=(cookie,action,fields={})=>api('wallet',cookie,{action,nonce:randomUUID(),...fields})
  const get=async cookie=>(await api('wallet',cookie)).json()
  assert.equal((await get(a)).stars,0)
@@ -80,6 +102,32 @@ test('accounts, history and attachments',async t=>{
  await post(c,'chain',locked)
  await post(c,'transfer',{...(await get(c)).inventory[0],to:1})
  assert.equal((await get(a)).inventory[0].id,item.id)
+ const sockets=await Promise.all([a,b,c].map(cookie=>new Promise((resolve,reject)=>{
+  const ws=new WebSocket('ws://127.0.0.1:'+port+'/native/call',{headers:{cookie}})
+  ws.once('error',reject);ws.once('message',data=>{assert.equal(JSON.parse(data).type,'ready');resolve(ws)})
+ })))
+ const [caller,callee,third]=sockets
+ t.after(()=>sockets.forEach(s=>s.terminate()))
+ const next=ws=>once(ws,'message',{signal:AbortSignal.timeout(3000)}).then(([data])=>JSON.parse(data))
+ const ring=next(callee)
+ caller.send(JSON.stringify({type:'dial',to:2,video:true}))
+ assert.deepEqual(await ring,{type:'ring',from:1,video:true})
+ const busy=next(third)
+ third.send(JSON.stringify({type:'dial',to:2}))
+ assert.equal((await busy).type,'unavailable')
+ const answers=[next(caller),next(callee)]
+ caller.send(Buffer.from([1,1,1]))
+ callee.send('{"type":"answer"}')
+ assert.ok((await Promise.all(answers)).every(v=>v.type==='active'))
+ for(const packet of [Buffer.from([1,1,2]),Buffer.from([2,4,5,6])]){
+   const media=once(callee,'message',{signal:AbortSignal.timeout(3000)})
+   caller.send(packet)
+   assert.deepEqual((await media)[0],packet)
+ }
+ const ended=next(caller)
+ callee.send('{"type":"end"}')
+ assert.equal((await ended).type,'end')
+ sockets.forEach(s=>s.close())
  await api('logout',a,{})
  assert.equal((await api('me',a)).status,401)
 })

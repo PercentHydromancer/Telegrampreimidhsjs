@@ -22,7 +22,13 @@ struct Member: Codable, Identifiable, Hashable {
     var bio: String
     var photo: String
 }
-struct Message: Codable, Identifiable {
+struct Room:Decodable,Identifiable {
+    let id:Int
+    let name:String
+    let channel:Int
+    let owner:Int
+}
+struct Message: Codable, Identifiable,Equatable {
     var id = UUID()
     var remoteID: Int?
     var chat: Int
@@ -34,6 +40,10 @@ struct Message: Codable, Identifiable {
     var filename = ""
     var mime = ""
     var date = Date()
+    var reactions:String?
+    var reply:Int?
+    var quote:String?
+    var edited:Bool?
 }
 struct Entry: Decodable,Identifiable {
     let id:Int
@@ -70,11 +80,17 @@ struct LocalState: Codable {
     var messages = [Message]()
     var server = ""
     var identity: Int?
+    var pins:Set<Int>?
+    var archived:Set<Int>?
 }
 struct RemoteMessage: Decodable {
     let id, sender, dest: Int
     let body, gift, file, filename, mime: String
     let created: Double
+    let reactions:String?
+    let quote:String?
+    let edited:Int?
+    let deleted:Int?
 }
 struct Directory: Decodable {
     let me: Member
@@ -142,6 +158,7 @@ enum AppError: LocalizedError {
     func title(_ id: Int) -> String {
         if id == -1 { return "Избранное" }
         if id == 0 { return "Общий чат" }
+        if id < -1 {return rooms.first{$0.id==id}?.name ?? "Группа"}
         return members.first { $0.id == id }?.name ?? "Пользователь"
     }
     func open(_ id: Int) { tab = 1; chatPath = [id] }
@@ -150,6 +167,7 @@ enum AppError: LocalizedError {
         let current = epoch
         var req = URLRequest(url:base.appendingPathComponent("api/"+path))
         req.timeoutInterval = 15
+        req.setValue("ios",forHTTPHeaderField:"X-Giftgram-Client")
         req.cachePolicy = .reloadIgnoringLocalCacheData
         if let data { req.httpMethod="POST";req.httpBody=data;req.setValue(type,forHTTPHeaderField:"Content-Type") }
         let (bytes,response) = try await URLSession.shared.data(for:req)
@@ -161,19 +179,20 @@ enum AppError: LocalizedError {
         return bytes
     }
     func connect(_ address: String) async {
-        epoch = UUID(); connected=false; members=[];wallet=Wallet();revision+=1;chatPath=[]
+        epoch = UUID(); connected=false; members=[];rooms=[];wallet=Wallet();revision+=1;chatPath=[]
         let old = state.server
         state.server = address.trimmingCharacters(in:.whitespacesAndNewlines)
-        if old != state.server { state.identity = nil; state.messages.removeAll { $0.chat != -1 } }
+        if old != state.server { state.identity = nil; state.messages.removeAll { $0.chat != -1 };state.pins=nil;state.archived=nil }
         if state.server.isEmpty { return }
         do {
             _ = try await request("guest",data:Data("{}".utf8))
             let bytes = try await request("me")
             let directory = try JSONDecoder().decode(Directory.self, from:bytes)
-            if let previous = state.identity, previous != directory.me.id { state.messages.removeAll { $0.chat != -1 } }
+            if let previous = state.identity, previous != directory.me.id { state.messages.removeAll { $0.chat != -1 };state.pins=nil;state.archived=nil }
             state.identity = directory.me.id; members=directory.users; connected=true
             if directory.me.name.hasPrefix("Гость ") { try await updateProfile() }
             else { state.name=directory.me.name;state.photo=directory.me.photo;state.bio=directory.me.bio }
+            await refreshRooms()
             await refreshWallet()
             await refresh(0)
         } catch { problem=error.localizedDescription }
@@ -187,16 +206,61 @@ enum AppError: LocalizedError {
         guard connected, let data = try? await request("me"), let directory = try? JSONDecoder().decode(Directory.self,from:data) else {return}
         members=directory.users
     }
+    @Published var rooms=[Room]()
+    func refreshRooms() async {
+        guard connected,let data=try? await request("rooms"),let list=try? JSONDecoder().decode([Room].self,from:data) else{return}
+        rooms=list
+    }
+    func createRoom(_ title:String,channel:Bool,people:Set<Int>) async throws {
+        let data=try JSONSerialization.data(withJSONObject:["name":title,"channel":channel,"people":Array(people)])
+        rooms=try JSONDecoder().decode([Room].self,from:try await request("rooms",data:data))
+        if let room=rooms.first {open(room.id)}
+    }
+    func canPost(_ chat:Int)->Bool {
+        guard let room=rooms.first(where:{$0.id==chat}) else {return true}
+        return room.channel==0 || room.owner==state.identity
+    }
+    func change(_ m:Message,_ action:String,_ value:String="") async {
+        if m.chat == -1 {
+            guard let index=state.messages.firstIndex(where:{$0.id==m.id}) else{return}
+            if action=="delete" {state.messages.remove(at:index)}
+            else if action=="edit" {state.messages[index].text=value}
+            else if action=="react" {state.messages[index].reactions=m.reactions==value ? nil:value}
+            return
+        }
+        guard let id=m.remoteID else {return}
+        do {
+            let bytes=try JSONEncoder().encode(["action":action,"value":value])
+            _ = try await request("message/"+String(id),data:bytes)
+            await refresh(m.chat)
+        } catch {problem=error.localizedDescription}
+    }
     func refresh(_ chat: Int) async {
-        guard connected,chat >= 0 else {return}
+        guard connected,chat != -1 else {return}
         do {
             let bytes = try await request("chat/"+String(chat))
             let items = try JSONDecoder().decode([RemoteMessage].self,from:bytes)
-            for m in items where !state.messages.contains(where:{$0.remoteID==m.id}) {
-                let item = Message(remoteID:m.id,chat:chat,mine:m.sender==state.identity,author:title(m.sender),text:m.body,gift:m.gift,filename:m.filename,mime:m.mime,date:Date(timeIntervalSince1970:m.created/1000))
-                state.messages.append(item)
+            var all=state.messages
+            for m in items {
+                let index=all.firstIndex(where:{$0.remoteID==m.id})
+                if m.deleted==1 {if let index {all.remove(at:index)};continue}
+                var item = Message(remoteID:m.id,chat:chat,mine:m.sender==state.identity,author:title(m.sender),text:m.body,gift:m.gift,filename:m.filename,mime:m.mime,date:Date(timeIntervalSince1970:m.created/1000))
+                item.reactions=m.reactions;item.quote=m.quote;item.edited=m.edited==1
+                if let index {item.id=all[index].id;all[index]=item} else {all.append(item)}
             }
-        } catch { if !Task.isCancelled { connected=false;problem=error.localizedDescription } }
+            if all != state.messages {state.messages=all.sorted{$0.date<$1.date}}
+        } catch {if !Task.isCancelled {problem=error.localizedDescription}}
+    }
+    func syncList() async {
+        guard connected else{return}
+        await refreshPeople()
+        await refreshRooms()
+        if let bytes=try? await request("recent"),let rows=try? JSONDecoder().decode([RemoteMessage].self,from:bytes) {
+            for row in rows where !state.messages.contains(where:{$0.remoteID==row.id}) {
+                await refresh(row.dest==0 ? 0 : (row.sender==state.identity ? row.dest:row.sender))
+            }
+        }
+        for room in rooms {await refresh(room.id)}
     }
     func send(_ message: Message) async throws {
         if message.chat == -1 { state.messages.append(message);return }
@@ -204,7 +268,7 @@ enum AppError: LocalizedError {
         let boundary = "Giftgram-"+UUID().uuidString
         var data=Data()
         func add(_ s:String){data.append(Data(s.utf8))}
-        for (k,v) in ["dest":String(message.chat),"body":message.text,"gift":message.gift] {
+        for (k,v) in ["dest":String(message.chat),"body":message.text,"gift":message.gift,"reply":String(message.reply ?? 0)] {
             add("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+k+"\"\r\n\r\n"+v+"\r\n")
         }
         if !message.file.isEmpty {

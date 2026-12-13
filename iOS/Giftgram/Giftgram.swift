@@ -3,6 +3,7 @@ import Lottie
 
 @main
 struct GiftgramApp: App {
+    @StateObject private var calls=Calls()
     @StateObject private var store = Store()
     @AppStorage("appearance") private var theme = 0
     var body: some Scene {
@@ -15,6 +16,16 @@ struct GiftgramApp: App {
                 SettingsPage().tabItem { Label("Настройки",systemImage:"gearshape.fill") }.tag(4)
             }
             .environmentObject(store)
+            .environmentObject(calls)
+            .task(id:store.connected ? store.state.server : ""){
+                if store.connected {await calls.listen(store.state.server)}
+            }
+            .onChange(of:calls.lastError){_,message in
+                if let message {store.problem=message;calls.lastError=nil}
+            }
+            .fullScreenCover(isPresented:Binding(get:{calls.peer != nil},set:{if !$0 {calls.finish()}})){
+                CallView().environmentObject(store).environmentObject(calls)
+            }
             .preferredColorScheme(theme == 0 ? nil : (theme == 1 ? .light : .dark))
             .alert("Giftgram",isPresented:Binding(get:{store.problem != nil},set:{if !$0 {store.problem=nil}})) {
                 Button("OK"){store.problem=nil}

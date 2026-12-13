@@ -1,3 +1,5 @@
+import {nativeCalls} from './native-calls.js'
+import {roomRoutes} from './rooms.js'
 import {walletRoutes} from './wallet.js'
 import express from 'express'
 import {createServer} from 'node:http'
@@ -69,6 +71,7 @@ app.use('/api',(req,res,next)=>{
  next()
 })
 walletRoutes(app,db,catalog,io)
+const {canWrite,canRead,find,replyOK}=roomRoutes(app,db,dir)
 app.post('/api/logout',(req,res)=>{
  query('DELETE FROM sessions WHERE token=?').run(req.auth.token)
  io.in(req.auth.token).disconnectSockets()
@@ -77,7 +80,7 @@ app.post('/api/logout',(req,res)=>{
 app.get('/api/recent',(req,res)=>{
  const rows=query(`WITH latest AS (
  SELECT CASE WHEN dest=0 THEN 0 WHEN sender=? THEN dest ELSE sender END AS peer, max(id) AS mid
- FROM messages WHERE dest=0 OR sender=? OR dest=? GROUP BY peer)
+ FROM messages WHERE deleted=0 AND dest>=0 AND (dest=0 OR sender=? OR dest=?) GROUP BY peer)
  SELECT peer, messages.* FROM latest JOIN messages ON messages.id=latest.mid ORDER BY created DESC`).all(req.uid,req.uid,req.uid)
  res.json(rows)
 })
@@ -88,29 +91,25 @@ app.post('/api/profile',(req,res)=>{
  query('UPDATE users SET name=?,bio=?,photo=? WHERE id=?').run(name,bio,photo,req.uid)
  const u=lookup(req.uid);io.emit('person',u);res.json(u)
 })
-app.get('/api/chat/:id',(req,res)=>{
- const id=Number(req.params.id),before=Number(req.query.before)||Number.MAX_SAFE_INTEGER
- if(!Number.isSafeInteger(id)||id<0)return res.sendStatus(400)
- const list=id?query('SELECT * FROM messages WHERE id<? AND ((sender=? AND dest=?) OR (sender=? AND dest=?)) ORDER BY id DESC LIMIT 50').all(before,id,req.uid,req.uid,id):query('SELECT * FROM messages WHERE dest=0 AND id<? ORDER BY id DESC LIMIT 50').all(before)
- res.json(list.reverse())
-})
 const upload=multer({dest:dir+'/files',limits:{fileSize:25*1024*1024,files:1,fields:4,fieldSize:20000}})
 app.post('/api/send',rateLimit({windowMs:60000,limit:100}),upload.single('file'),(req,res)=>{
  const dest=Number(req.body.dest),body=clean(req.body.body,4000),gift=clean(req.body.gift,80),f=req.file
- if(!Number.isSafeInteger(dest)||dest<0||(dest&&!lookup(dest))||(!body&&!f&&!gift)||(gift&&!stickers.has(gift)&&!catalog.some(g=>g.id===gift))){
+ const reply=Number(req.body.reply||0)
+ if(!Number.isSafeInteger(dest)||!canWrite(dest,req.uid)||!Number.isSafeInteger(reply)||(reply&&!replyOK(reply,req.uid,dest))||(!body&&!f&&!gift)||(gift&&!stickers.has(gift)&&!catalog.some(g=>g.id===gift))){
   if(f)unlinkSync(f.path)
   return res.status(400).send('Проверьте сообщение')
  }
  const filename=f?Buffer.from(f.originalname,'latin1').toString('utf8').replace(/[\x00-\x1f]/g,'').slice(0,200):''
- const {lastInsertRowid}=query('INSERT INTO messages(sender,dest,body,created,file,filename,mime,gift) VALUES(?,?,?,?,?,?,?,?)').run(req.uid,dest,body,Date.now(),f?.filename||'',filename,f?.mimetype||'',gift)
+ const {lastInsertRowid}=query('INSERT INTO messages(sender,dest,body,created,file,filename,mime,gift,reply) VALUES(?,?,?,?,?,?,?,?,?)').run(req.uid,dest,body,Date.now(),f?.filename||'',filename,f?.mimetype||'',gift,reply)
  const msg=query('SELECT * FROM messages WHERE id=?').get(lastInsertRowid)
+ if(dest<0)return res.json(msg)
  if(dest)io.to('u'+dest).to('u'+req.uid).emit('message',msg)
  else io.emit('message',msg)
  res.json(msg)
 })
 app.get('/api/file/:id',(req,res)=>{
- const m=query('SELECT * FROM messages WHERE id=? AND (dest=0 OR sender=? OR dest=?)').get(req.params.id,req.uid,req.uid)
- if(!m?.file)return res.sendStatus(404)
+ const m=find(req.params.id)
+ if(!m?.file||!canRead(m,req.uid))return res.sendStatus(404)
  res.set('Content-Security-Policy',"default-src 'none'; sandbox")
  if(req.query.play&&/^(audio\/(ogg|webm|mpeg|mp4|wav)|image\/(png|jpeg|webp|gif)|video\/(mp4|webm))$/.test(m.mime))res.type(m.mime)
  else res.attachment(m.filename||'file').type('application/octet-stream')
@@ -159,4 +158,5 @@ io.on('connection',s=>{
   io.emit('online',[...people.keys()])
  })
 })
+nativeCalls(http,session,trusted)
 http.listen(process.env.PORT||3000,'0.0.0.0')
