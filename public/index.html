@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Giftgram • Чаты</title><link rel="stylesheet" href="style.css">
+<script defer src="/socket.io/socket.io.js"></script><script defer src="icons.js"></script><script defer src="lottie.js"></script><script defer src="chat.js"></script>
+</head><body>
+<section id="auth">
+<form id="loginForm" class="panel">
+<div class="logo" data-icon="send-horizontal"></div>
+<h1>Giftgram</h1><p>Чаты, звонки и анимированные подарки</p>
+<div class="tabs"><button type="button" id="loginTab">Вход</button><button type="button" id="joinTab" class="active">Регистрация</button></div>
+<input id="displayName" placeholder="Ваше имя" maxlength="40" autocomplete="name">
+<input id="login" placeholder="Логин" autocomplete="username" required>
+<input id="password" type="password" placeholder="Пароль · от 8 символов" minlength="8" maxlength="128" autocomplete="new-password" required>
+<button class="primary" id="submitLogin">Создать аккаунт</button>
+<a href="gifts.html">Открыть каталог подарков →</a>
+</form>
+</section>
+<div id="app" hidden>
+<aside>
+<header><h2>Чаты</h2><a href="gifts.html" data-icon="gift" title="Коллекция и демо-блокчейн"></a><button id="edit" data-icon="user-round-pen" title="Изменить профиль"></button></header>
+<label class="search"><i data-icon="search"></i><input id="filter" placeholder="Поиск по имени или логину"></label>
+<div id="chats"></div>
+<footer><button id="myProfile"></button><button id="logout" title="Выйти" data-icon="log-out"></button></footer>
+</aside>
+<main>
+<header><button id="back" data-icon="arrow-left" title="К чатам"></button><button id="contact"></button><button id="phone" data-icon="phone" title="Аудиозвонок"></button><button id="video" data-icon="video" title="Видеозвонок"></button></header>
+<section id="messages"></section>
+<div id="bottom">
+<div id="attachment" hidden><span id="fileName"></span><button id="remove" data-icon="x" title="Убрать"></button></div>
+<form id="composer">
+<input id="upload" type="file" hidden><button type="button" id="attach" data-icon="paperclip" title="Прикрепить файл"></button>
+<textarea id="body" rows="1" maxlength="4000" placeholder="Сообщение"></textarea>
+<button type="button" id="gift" title="Отправить подарок" data-icon="gift"></button>
+<button type="button" id="mic" title="Записать голосовое" data-icon="mic"></button><button class="round" id="send" title="Отправить" data-icon="send-horizontal"></button>
+</form></div>
+</main></div>
+<dialog id="profile"><form id="settings"><header><h2>Мой профиль</h2><button type="button" data-close data-icon="x"></button></header>
+<label class="photo"><img id="photo" alt="Фото"><input id="photoInput" hidden type="file" accept="image/*"><span>Изменить фото</span></label>
+Имя<input id="name" maxlength="40" required>О себе<textarea id="bio" maxlength="180"></textarea>
+<button class="primary">Сохранить</button></form></dialog>
+<dialog id="picker"><header><h2>Подарки</h2><button data-close data-icon="x"></button></header><input id="searchGift" placeholder="Найти подарок"><div id="options"></div></dialog>
+<dialog id="call"><h2 id="caller"></h2><p id="status"></p><div id="screen"><video autoplay playsinline id="remote"></video><video autoplay muted playsinline id="local"></video></div>
+<footer><button class="round" id="accept" title="Ответить" data-icon="phone"></button><button id="mute" title="Микрофон" data-icon="mic"></button><button id="cam" title="Камера" data-icon="video"></button><button class="round" id="hangup" title="Завершить" data-icon="phone-off"></button></footer></dialog>
+<div id="notice" hidden></div></body></html>
