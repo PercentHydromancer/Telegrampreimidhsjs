@@ -29,7 +29,7 @@ test('accounts, history and attachments',async t=>{
  assert.equal((await api('me')).status,401)
  const cookies=[]
  for(const login of ['alice','bob','charlie']){
-  const r=await api('auth','',{login,register:true,password:'test-password'})
+  const r=await api('guest','',{})
   assert.equal(r.status,200);cookies.push(r.headers.get('set-cookie').split(';')[0])
  }
  const [a,b,c]=cookies
@@ -43,4 +43,14 @@ test('accounts, history and attachments',async t=>{
  assert.equal((await api('file/'+sent.id,c)).status,404)
  await api('logout',a,{})
  assert.equal((await api('me',a)).status,401)
+})
+
+test('guest interface and Telegram assets',()=>{
+ const html=readFileSync('public/index.html','utf8')
+ assert.ok(html.includes('id="folders"'))
+ assert.ok(!html.includes('type="password"'))
+ for(const path of ['pattern.svg','icons.woff2','icons.css','tgs/settings/DiscussionGroupsDucks.tgs']){
+  const src=path.startsWith('icons.')?'styles':'assets'
+  assert.deepEqual(readFileSync('public/telegram/'+path),readFileSync('vendor/telegram-web-a/src/'+src+'/'+path))
+ }
 })

@@ -3,8 +3,8 @@ import {createServer} from 'node:http'
 import {Server} from 'socket.io'
 import {DatabaseSync} from 'node:sqlite'
 import {mkdirSync,readFileSync,unlinkSync} from 'node:fs'
-import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto'
-import {promisify} from 'node:util'
+import {randomBytes, createHash} from 'node:crypto'
+
 import multer from 'multer'
 import {rateLimit} from 'express-rate-limit'
 
@@ -21,6 +21,7 @@ const app=express(),http=createServer(app)
 const trusted=req=>!req.headers.origin||new URL(req.headers.origin).host===req.headers.host
 const io=new Server(http,{allowRequest:(req,done)=>{try{done(null,trusted(req))}catch{done(null,false)}}})
 const catalog=JSON.parse(readFileSync('public/catalog.json'))
+const stickers=new Set(['DuckNothingFound','settings/DiscussionGroupsDucks','SearchingDuck','general/PartyPopper','settings/Congratulations','settings/UtyanDisappear'].map(n=>'asset:'+n))
 const people=new Map(),calls=new Map()
 const profile='id,login,name,bio,photo'
 const lookup=id=>query('SELECT '+profile+' FROM users WHERE id=?').get(id)
@@ -38,16 +39,14 @@ app.use((req,res,next)=>{
  next()
 })
 app.use(express.static('public'),express.json({limit:'600kb'}))
-app.post('/api/auth',rateLimit({windowMs:60000,limit:30}),async(req,res)=>{
- const {register,password,name}=req.body,login=clean(req.body.login,40).toLowerCase()
- if(!/^[a-z0-9_]{3,30}$/.test(login)||typeof password!=='string'||password.length<8||password.length>128)return res.status(400).send('Логин от 3 до 30 символов (a–z, цифры, _), пароль от 8 до 128 символов')
- let user=query('SELECT * FROM users WHERE login=?').get(login)
- const salt=user?.salt||random(),hash=await promisify(scrypt)(password,salt,64)
- if(register){
-  if(!query('INSERT OR IGNORE INTO users(login,salt,hash,name) VALUES(?,?,?,?)').run(login,salt,hash,clean(name,40)||login).changes)return res.status(409).send('Логин уже занят')
-  user=query('SELECT id FROM users WHERE login=?').get(login)
-  io.emit('person',lookup(user.id))
- }else if(!user||!timingSafeEqual(hash,user.hash))return res.status(401).send('Проверьте логин и пароль')
+// Each browser gets its own guest identity. Reuse an existing signed-in session.
+app.post('/api/guest',rateLimit({windowMs:60000,limit:40}), (req,res)=>{
+ const existing=session(req)
+ if(existing)return res.json(lookup(existing.uid))
+ const suffix=random().slice(0,8)
+ const {lastInsertRowid:id}=query("INSERT INTO users(login,name) VALUES(?,?)").run('guest_'+suffix,'Гость '+suffix.slice(0,4))
+ const user=lookup(id)
+ io.emit('person',user)
  const token=random(),maxAge=30*86400000
  query('DELETE FROM sessions WHERE expires<=?').run(Date.now())
  query('INSERT INTO sessions VALUES(?,?,?)').run(digest(token),user.id,Date.now()+maxAge)
@@ -65,7 +64,14 @@ app.post('/api/logout',(req,res)=>{
  io.in(req.auth.token).disconnectSockets()
  res.json({})
 })
-app.get('/api/me',(req,res)=>res.json({me:lookup(req.uid),users:query('SELECT '+profile+' FROM users').all(),ice:process.env.ICE_SERVERS?JSON.parse(process.env.ICE_SERVERS):[{urls:'stun:stun.l.google.com:19302'}]}))
+app.get('/api/recent',(req,res)=>{
+ const rows=query(`WITH latest AS (
+ SELECT CASE WHEN dest=0 THEN 0 WHEN sender=? THEN dest ELSE sender END AS peer, max(id) AS mid
+ FROM messages WHERE dest=0 OR sender=? OR dest=? GROUP BY peer)
+ SELECT peer, messages.* FROM latest JOIN messages ON messages.id=latest.mid ORDER BY created DESC`).all(req.uid,req.uid,req.uid)
+ res.json(rows)
+})
+app.get('/api/me' ,(req,res)=>res.json({me:lookup(req.uid),users:query('SELECT '+profile+' FROM users').all(),ice:process.env.ICE_SERVERS?JSON.parse(process.env.ICE_SERVERS):[{urls:'stun:stun.l.google.com:19302'}]}))
 app.post('/api/profile',(req,res)=>{
  const name=clean(req.body.name,40),bio=clean(req.body.bio,180),photo=req.body.photo
  if(!name||typeof photo!=='string'||(photo&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]{1,250000}$/.test(photo)))return res.status(400).send('Проверьте имя и фотографию')
@@ -80,8 +86,8 @@ app.get('/api/chat/:id',(req,res)=>{
 })
 const upload=multer({dest:dir+'/files',limits:{fileSize:25*1024*1024,files:1,fields:4,fieldSize:20000}})
 app.post('/api/send',rateLimit({windowMs:60000,limit:100}),upload.single('file'),(req,res)=>{
- const dest=Number(req.body.dest),body=clean(req.body.body,4000),gift=clean(req.body.gift,30),f=req.file
- if(!Number.isSafeInteger(dest)||dest<0||(dest&&!lookup(dest))||(!body&&!f&&!gift)||(gift&&!catalog.some(g=>g.id===gift))){
+ const dest=Number(req.body.dest),body=clean(req.body.body,4000),gift=clean(req.body.gift,80),f=req.file
+ if(!Number.isSafeInteger(dest)||dest<0||(dest&&!lookup(dest))||(!body&&!f&&!gift)||(gift&&!stickers.has(gift)&&!catalog.some(g=>g.id===gift))){
   if(f)unlinkSync(f.path)
   return res.status(400).send('Проверьте сообщение')
  }
