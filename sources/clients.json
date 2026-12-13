@@ -1,0 +1,46 @@
+{
+  "vendor/Telegram-iOS": {
+    "repository": "https://github.com/TelegramMessenger/Telegram-iOS",
+    "commit": "4334a025cfdfcbf10ed5d98d5f07914797e7c19f",
+    "originalTree": "6e716b5e232030beea5b516410098996d893691e",
+    "expandedTree": "2f4f3d5e7ddd8e97301b686ed1b7696a15d8713c",
+    "files": 56301,
+    "dependencies": {
+      "build-system/bazel-rules/apple_support": "872de7149cfbcaaf854c7867e98b6d4798ba0d27",
+      "build-system/bazel-rules/rules_apple": "485016eb5b0948cc17307064e7977a6d68e94046",
+      "build-system/bazel-rules/rules_swift": "dd10a2497a691237eb9716586acee1a9c4fe3e59",
+      "build-system/bazel-rules/rules_xcodeproj": "f6a54168d19f917d0630e7d4efa8f2f9fa0ddc36",
+      "submodules/TgVoipWebrtc/tgcalls": "9437d612ae67620d25ae5cbd96c91ed0f831ed5a",
+      "submodules/tlottie/tlottie": "92df98dc209bc39b1e567ec74a8c86a0af5239de",
+      "third-party/dav1d/dav1d": "330e20672e85f9de1678dccd6957845898ef57a1",
+      "third-party/libvpx/libvpx": "83cecfe89e44e098c894674009aae53742143978",
+      "third-party/mtproto-engine": "39ca2bc4f531202babfa572d5012ff7b37075c48",
+      "third-party/td/td": "e894536b2f46caad93f997448d2daff9431b19dd",
+      "third-party/tinyasr/tinyasr": "58acbfdfd73e31523f4d9ec80b9aae3c0e582f49",
+      "third-party/tinylid/tinylid": "dc720ee2289ff0cbf5959a888294be1b928ac072",
+      "third-party/wallet-engine/wallet-engine": "88df18f89229e1dd6da624ada8fef66906211830",
+      "third-party/webrtc/webrtc": "f52456fd658c01de0551d23a44ebfffe0f35c128"
+    }
+  },
+  "vendor/telegram-web-a": {
+    "repository": "https://github.com/Ajaxy/telegram-tt",
+    "commit": "37a8b9bbb9e62ca712076eb5a40799ebfd5405e9",
+    "originalTree": "8cee7dcc2efff5eba30a4c2c41295bc54e16e1ce",
+    "expandedTree": "8cee7dcc2efff5eba30a4c2c41295bc54e16e1ce",
+    "files": 15336,
+    "dependencies": {}
+  },
+  "vendor/telegram-web-k": {
+    "repository": "https://github.com/TelegramOrg/Telegram-web-k",
+    "commit": "9d427e76a688569596e495ab43873bf05513c45e",
+    "originalTree": "5f5ade1930d7857d3b47e09ae766223f11480d3f",
+    "expandedTree": "a35996b2f89b62a518fa3cf4f4e97fe8782568da",
+    "files": 12520,
+    "dependencies": {
+      "src/opus-recorder": "088d20ab45aaf60fa610ee2dfac7933850178bad",
+      "src/opus-recorder/opus": "4d40636748da8aefd2e17b18c6897199838af77f",
+      "src/opus-recorder/speexdsp": "64cbfa9bca7479a758351aa02bb4abdd76baa9e7",
+      "src/solid": "563ede1c269817b9d5eb6081696cd6a692b257a5"
+    }
+  }
+}
